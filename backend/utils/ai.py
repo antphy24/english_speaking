@@ -806,37 +806,50 @@ def _apply_qa_caps(result: dict, answers) -> None:
 # Phrases typical of AI-written / essay answers, rare in spontaneous student speech. Only a hint
 # for the grader: students are also taught some of these, so they never flag an answer alone.
 _WRITTEN_STYLE = re.compile(
-    r"\b(furthermore|moreover|additionally|in conclusion|overall|ultimately|in summary|to sum up|"
+    r"\b(furthermore|moreover|in conclusion|ultimately|in summary|to sum up|"
     r"plays? a (crucial|vital|significant|pivotal) role|it is (important|essential|worth noting)|"
-    r"not only\b.{1,60}\bbut also|on the other hand|in today'?s (world|society)|a sense of|"
-    r"fosters?|enhances?|cultivates?|numerous|various aspects|well-rounded|holistic)\b",
+    r"not only\b.{1,60}\bbut also|in today'?s (world|society)|"
+    r"fosters?|cultivates?|numerous|various aspects|well-rounded|holistic)\b",
     re.IGNORECASE,
 )
-_QA_SUSPECT_MIN_WORDS = 30   # a short answer after leaving the app is not treated as copied
+_QA_SUSPECT_MIN_WORDS = 40    # shorter answers are never flagged as copied
+_QA_LEFT_MIN_SECONDS = 10     # time away needed to ask a chatbot; shorter = a notification or a slip
+_QA_STYLE_MIN_PHRASES = 3     # written-style phrases needed to back the grader's suspicion on its own
 
 
 def _apply_qa_integrity(result: dict, answers) -> None:
     """
     Flag answers that look AI-written (typed into a chatbot and read aloud), and cap the score.
-    Flagged = the grader said so, OR the student left the app / tried to copy during the question
-    and then gave a full answer. Caps: any flagged answer -> fluency, vocabulary, grammar and
-    comprehension at most 3; half or more flagged -> at most 2. Pronunciation is not capped.
+    An answer is flagged only with hard evidence, never on the grader's impression alone:
+      - the student left the app for at least _QA_LEFT_MIN_SECONDS during the question and then
+        gave a full answer (>= _QA_SUSPECT_MIN_WORDS words), or
+      - the grader suspected it AND it is a full answer with several written-style phrases.
+    Leaving the app briefly or a copy attempt alone is reported to the teacher but not flagged.
+    Caps: any flagged answer -> fluency, vocabulary, grammar and comprehension at most 3;
+    two or more flagged and at least half of the answers -> at most 2. Pronunciation is not capped.
     """
     n = len(answers)
-    ai_list = [q for q in (result.pop("ai_suspected_questions", None) or []) if 1 <= q <= n]
+    ai_list = {q for q in (result.pop("ai_suspected_questions", None) or []) if 1 <= q <= n}
     reason = str(result.pop("ai_suspected_reason", "") or "").strip()
-    left, copies, local = [], [], []
+    left, copies, local, confirmed = [], [], [], []
     for i, a in enumerate(answers, start=1):
-        words = len(_words(a.get("transcript") or ""))
+        transcript = a.get("transcript") or ""
+        words = len(_words(transcript))
         times = int(a.get("left_app") or 0)
+        seconds = int(a.get("left_seconds") or 0)
         tries = int(a.get("copy_attempts") or 0)
         if times:
-            left.append({"question": i, "times": times, "seconds": int(a.get("left_seconds") or 0)})
+            left.append({"question": i, "times": times, "seconds": seconds})
         if tries:
             copies.append({"question": i, "times": tries})
-        if (times or tries) and words >= _QA_SUSPECT_MIN_WORDS:
+        if words < _QA_SUSPECT_MIN_WORDS:
+            continue
+        if times and seconds >= _QA_LEFT_MIN_SECONDS:
             local.append(i)
-    suspected = sorted(set(ai_list) | set(local))
+        elif i in ai_list and len(_WRITTEN_STYLE.findall(transcript)) >= _QA_STYLE_MIN_PHRASES:
+            confirmed.append(i)
+    ai_list = set(confirmed)
+    suspected = sorted(ai_list | set(local))
     if not (suspected or left or copies):
         return
     integrity = {"suspected": suspected, "left_app": left, "copy_attempts": copies}
@@ -844,12 +857,12 @@ def _apply_qa_integrity(result: dict, answers) -> None:
     if reason and ai_list:
         reasons.append(reason)
     if local:
-        reasons.append("Left the app or tried to copy the question, then gave a full answer: "
+        reasons.append(f"Left the app for {_QA_LEFT_MIN_SECONDS} s or more, then gave a full answer: "
                        + ", ".join(f"Q{q}" for q in local) + ".")
     if reasons:
         integrity["reason"] = " ".join(reasons)
     if suspected:
-        cap = 2 if len(suspected) * 2 >= n else 3
+        cap = 2 if len(suspected) >= 2 and len(suspected) * 2 >= n else 3
         capped = []
         for aspect in ("fluency", "vocabulary", "grammar", "comprehension"):
             if int(result.get(aspect, 0)) > cap:
@@ -904,14 +917,16 @@ def evaluate_qa(answers, *, deadline=None, on_wait=None) -> dict:
         "- feedback: 3-5 sentences in simple English to the student: what went well, the most important thing "
         "to improve (quote one of their mistakes and give the corrected version), and one concrete tip.\n"
         "- AI-written answers: some students type the question into an AI chatbot and read its answer aloud. "
-        "List in ai_suspected_questions the numbers of the answers that look like that. Signs: written, "
-        "essay-like style (e.g. 'Furthermore', 'In conclusion', 'plays a crucial role', 'not only ... but also'), "
-        "neatly organised points, generic content with no personal detail, vocabulary and grammar far above "
-        "the student's other answers, a long answer with almost no fillers, restarts or small slips, the "
-        "student leaving the app during the question, or a long polished answer that started right at the end "
-        "of the thinking time. Only list an answer when SEVERAL signs point the same way: a student who "
-        "speaks naturally, with personal examples and normal slips, is not suspected, even if their English "
-        "is good. Do not lower the five scores yourself for this; the system handles it. "
+        "List in ai_suspected_questions the numbers of the answers that are CLEARLY like that. Strong signs: "
+        "a long answer in written, essay-like style with several phrases such as 'Furthermore', 'Moreover', "
+        "'plays a crucial role', 'not only ... but also', 'fosters', 'holistic'; generic content with no "
+        "personal detail at all; vocabulary and grammar far above the student's other answers; the student "
+        "leaving the app for a while during the question. NOT signs on their own: good English, a well "
+        "organised answer, connectors taught in class (firstly, in addition, however, in conclusion), "
+        "starting to speak at the end of the thinking time, or few fillers (the transcript comes from speech "
+        "recognition, which often drops fillers and slips). A wrong flag punishes an honest student, so when "
+        "in doubt leave the answer out; most sessions should have an empty list. "
+        "Do not lower the five scores yourself for this; the system handles it. "
         "ai_suspected_reason: one or two sentences for the TEACHER naming the signs you saw ('' if none).\n\n"
         f"THE SESSION:{blocks}\n\n"
         "Return JSON: {" + ", ".join(f'"{a}": int, "{a}_evidence": string' for a in ASPECTS)
