@@ -67,12 +67,15 @@ def fetch_export_data(teacher_id, class_id=None, mode=None, days=None):
             return classes, [], []
         class_ids = ",".join(c["id"] for c in classes)
 
+        # Students removed from a class (removed_at set) are left out, like on the dashboard;
+        # their data stays in the database.
         students = _get_all(client, "students", {
             "select": "id,full_name,school_id,class_id", "class_id": f"in.({class_ids})",
-            "order": "full_name.asc"})
+            "removed_at": "is.null", "order": "full_name.asc"})
 
         base = {
             "students.class_id": f"in.({class_ids})",
+            "students.removed_at": "is.null",
             "order": "created_at.desc",
         }
         if mode and mode != "all":
@@ -81,7 +84,7 @@ def fetch_export_data(teacher_id, class_id=None, mode=None, days=None):
             since = datetime.now(timezone.utc) - timedelta(days=int(days))
             base["created_at"] = f"gte.{since.isoformat()}"
         cols = "id,student_id,mode,score,feedback,created_at,duration_seconds"
-        embed = "students!inner(class_id)"
+        embed = "students!inner(class_id,removed_at)"
         try:
             assessments = _get_all(client, "assessments", {**base, "select": f"{cols},transcript,{embed}"})
         except RuntimeError as e:

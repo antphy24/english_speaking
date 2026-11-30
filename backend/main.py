@@ -18,6 +18,7 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 import base64
+from datetime import datetime, timezone
 import json
 import redis
 from rq import Queue
@@ -156,6 +157,25 @@ class MatteringOppositionRequest(BaseModel):
     role: str
     argument: str
 
+UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+def _require_uuid(value: str, what: str) -> str:
+    """Ids go into PostgREST query strings: accept real UUIDs only."""
+    if not isinstance(value, str) or not UUID_RE.match(value):
+        raise HTTPException(status_code=400, detail=f"Invalid {what}.")
+    return value
+
+def _service_headers() -> dict:
+    return {
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": f"Bearer {SUPABASE_SERVICE_ROLE_KEY}",
+        "Content-Type": "application/json",
+    }
+
+def _starting_password(school_id: str) -> str:
+    """The first password is the School ID, padded to Supabase's 6-character minimum."""
+    return school_id.ljust(6, '0')
+
 class StudentEnrollInfo(BaseModel):
     fullName: str
     schoolId: str
@@ -233,15 +253,41 @@ async def verify_authenticated(request: Request, authorization: Optional[str] = 
     """Lightweight auth check: verifies JWT is valid, returns user info. Used for student endpoints."""
     return await _verify_token(authorization, request)
 
+async def _teacher_row(request: Request, user_id: str):
+    """The caller's row in public.teachers (or None), cached for a minute."""
+    cache_key = f"teacher_row:{user_id}"
+    cached = redis_conn.get(cache_key)
+    if cached is not None:
+        return json.loads(cached)
+    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+        raise HTTPException(status_code=500, detail="Supabase backend configuration is missing.")
+    if not UUID_RE.match(user_id or ""):
+        return None
+    try:
+        resp = await request.app.state.http_client.get(
+            f"{SUPABASE_URL}/rest/v1/teachers",
+            params={"id": f"eq.{user_id}", "select": "id,status,is_admin"},
+            headers=_service_headers(),
+        )
+    except httpx.TransportError:
+        raise HTTPException(status_code=503, detail="Could not reach the login server. Please try again.")
+    if resp.status_code != 200:
+        raise HTTPException(status_code=503, detail="Could not check your teacher account. Please try again.")
+    rows = resp.json()
+    row = rows[0] if rows else None
+    redis_conn.setex(cache_key, 60, json.dumps(row))
+    return row
+
 async def verify_teacher(request: Request, authorization: Optional[str] = Header(None)):
-    """Auth check that also verifies the user has the 'teacher' role."""
+    """
+    Auth check for teacher endpoints: the account must have an APPROVED row in public.teachers.
+    (The 'role' in user_metadata is not used: users can edit their own metadata.)
+    """
     user_info = await _verify_token(authorization, request)
-    user_metadata = user_info.get("user_metadata", {})
-    
-    # Verify role is teacher
-    if user_metadata.get("role") != "teacher":
-        raise HTTPException(status_code=403, detail="Access denied. Account is not a teacher.")
-        
+    row = await _teacher_row(request, user_info.get("id"))
+    if not row or row.get("status") != "approved":
+        raise HTTPException(status_code=403, detail="Access denied. This account is not an approved teacher.")
+    user_info["teacher"] = row
     return user_info
 
 # --- Endpoints ---
@@ -277,10 +323,8 @@ async def _enroll_student(client, student, classId, classCode, headers):
     email = f"student_{sanitized_school_id}@{classCode}.HreFSpeak.com".lower()
     
     # Password defaults to School ID, padded to 6 chars if needed
-    password = student.schoolId
-    if len(password) < 6:
-        password = password.ljust(6, '0')
-        
+    password = _starting_password(student.schoolId)
+
     payload = {
         "email": email,
         "password": password,
@@ -303,12 +347,55 @@ async def _enroll_student(client, student, classId, classCode, headers):
         
         if response.status_code in [200, 201]:
             return {"success": True, "password": password, "student": student}
-        else:
-            err_data = response.json()
-            err_msg = err_data.get("msg") or err_data.get("error_description") or response.text
-            return {"success": False, "error": f"{student.fullName} ({student.schoolId}): {err_msg}"}
+        err_data = response.json() if response.headers.get("content-type", "").startswith("application/json") else {}
+        err_msg = err_data.get("msg") or err_data.get("error_description") or response.text
+        if response.status_code == 422 or "already" in str(err_msg).lower():
+            # Same School ID in the same class: a student who was removed earlier comes back with their history.
+            restored = await _restore_removed_student(client, student, classId, password, headers)
+            if restored:
+                return {"success": True, "password": password, "student": student, "restored": True}
+        return {"success": False, "error": f"{student.fullName} ({student.schoolId}): {err_msg}"}
     except Exception as e:
         return {"success": False, "error": f"{student.fullName} ({student.schoolId}): {str(e)}"}
+
+async def _restore_removed_student(client, student, classId, password, headers) -> bool:
+    """Re-opens the account of a removed student of this class: unban, starting password again, history kept."""
+    found = await client.get(
+        f"{SUPABASE_URL}/rest/v1/students",
+        params={"class_id": f"eq.{classId}", "school_id": f"eq.{student.schoolId}",
+                "removed_at": "not.is.null", "select": "id"},
+        headers=headers,
+    )
+    rows = found.json() if found.status_code == 200 else []
+    if not rows:
+        return False
+    student_id = rows[0]["id"]
+    upd = await client.put(
+        f"{SUPABASE_URL}/auth/v1/admin/users/{student_id}",
+        headers=headers,
+        json={"ban_duration": "none", "password": password, "user_metadata": {"requires_password_change": True}},
+    )
+    if upd.status_code not in (200, 201):
+        return False
+    await client.patch(
+        f"{SUPABASE_URL}/rest/v1/students",
+        params={"id": f"eq.{student_id}"},
+        headers=headers,
+        json={"removed_at": None, "requires_password_change": True, "full_name": student.fullName},
+    )
+    return True
+
+async def _class_of_teacher(client, class_id: str, teacher_id: str):
+    """The class row if this teacher owns it, else None."""
+    resp = await client.get(
+        f"{SUPABASE_URL}/rest/v1/classes",
+        params={"id": f"eq.{class_id}", "teacher_id": f"eq.{teacher_id}", "select": "id,class_code"},
+        headers=_service_headers(),
+    )
+    if resp.status_code != 200:
+        raise HTTPException(status_code=500, detail="Failed to verify class ownership.")
+    rows = resp.json()
+    return rows[0] if rows else None
 
 @app.post("/teacher/bulk-enroll")
 @limiter.limit("5/minute")
@@ -325,14 +412,21 @@ async def bulk_enroll(request: Request, bulk_request: BulkEnrollRequest, teacher
     success_count = 0
     failures = []
     successes = []
-    
+
+    client = request.app.state.http_client
+    # Only into a class this teacher owns; the class code (part of the login email) comes from the database.
+    _require_uuid(bulk_request.classId, "class")
+    cls = await _class_of_teacher(client, bulk_request.classId, teacher.get("id"))
+    if not cls:
+        raise HTTPException(status_code=403, detail="You do not own this class.")
+    class_code = cls["class_code"]
+
     semaphore = asyncio.Semaphore(10)
-    
+
     async def limited_enroll(client, student):
         async with semaphore:
-            return await _enroll_student(client, student, bulk_request.classId, bulk_request.classCode, headers)
-            
-    client = request.app.state.http_client
+            return await _enroll_student(client, student, bulk_request.classId, class_code, headers)
+
     results = await asyncio.gather(*[limited_enroll(client, s) for s in bulk_request.students])
         
     for res in results:
@@ -356,8 +450,9 @@ async def bulk_enroll(request: Request, bulk_request: BulkEnrollRequest, teacher
 @limiter.limit("10/minute")
 async def unenroll_student(request: Request, body: UnenrollRequest, teacher: dict = Depends(verify_teacher)):
     """
-    Removes a student from a class by deleting their Supabase auth account.
-    The students table row is expected to cascade-delete via DB trigger/FK.
+    Removes a student from a class WITHOUT deleting anything: their login is switched off (banned) and the
+    students row is marked removed_at, so they disappear from the class lists while their results,
+    recordings and research data stay. Enrolling the same School ID in the same class again re-opens it.
     """
     if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
         raise HTTPException(status_code=500, detail="Supabase environment configuration missing.")
@@ -371,6 +466,8 @@ async def unenroll_student(request: Request, body: UnenrollRequest, teacher: dic
     # Verify the teacher owns this class
     teacher_id = teacher.get("id")
     client = request.app.state.http_client
+    _require_uuid(body.studentId, "student")
+    _require_uuid(body.classId, "class")
     # Check the student belongs to a class owned by this teacher
     verify_resp = await client.get(
         f"{SUPABASE_URL}/rest/v1/students?id=eq.{body.studentId}&class_id=eq.{body.classId}&select=id,class:classes!inner(teacher_id)",
@@ -388,25 +485,35 @@ async def unenroll_student(request: Request, body: UnenrollRequest, teacher: dic
     if student_class.get("teacher_id") != teacher_id:
         raise HTTPException(status_code=403, detail="You do not own this class.")
 
-    # Delete the auth user (students table row cascades)
-    del_resp = await client.delete(
+    # Switch the login off (about 100 years) instead of deleting the account and, with it, all results.
+    ban_resp = await client.put(
         f"{SUPABASE_URL}/auth/v1/admin/users/{body.studentId}",
-        headers=headers
+        headers=headers,
+        json={"ban_duration": "876000h"}
     )
+    if ban_resp.status_code not in [200, 201]:
+        err_data = ban_resp.json() if ban_resp.headers.get("content-type", "").startswith("application/json") else {}
+        err_msg = err_data.get("msg") or err_data.get("error_description") or ban_resp.text
+        raise HTTPException(status_code=500, detail=f"Failed to switch off the student's login: {err_msg}")
 
-    if del_resp.status_code not in [200, 204]:
-        err_data = del_resp.json() if del_resp.headers.get("content-type", "").startswith("application/json") else {}
-        err_msg = err_data.get("msg") or err_data.get("error_description") or del_resp.text
-        raise HTTPException(status_code=500, detail=f"Failed to delete student account: {err_msg}")
+    mark_resp = await client.patch(
+        f"{SUPABASE_URL}/rest/v1/students",
+        params={"id": f"eq.{body.studentId}"},
+        headers=headers,
+        json={"removed_at": datetime.now(timezone.utc).isoformat()}
+    )
+    if mark_resp.status_code not in [200, 204]:
+        raise HTTPException(status_code=500, detail="The login is switched off, but the student could not be hidden from the class list. Try again.")
 
-    return {"success": True, "message": "Student unenrolled successfully."}
+    return {"success": True, "message": "Student removed from the class. Their results are kept."}
 
 @app.post("/teacher/delete-class")
 @limiter.limit("5/minute")
 async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict = Depends(verify_teacher)):
     """
-    Deletes a class and all associated student auth accounts.
-    The classes table cascade handles students, assessments, and activity_logs rows.
+    Deletes a class and its students' accounts, but ONLY when nobody in it has results (practice attempts,
+    activity or research attempts). A class with results is refused: remove students one by one instead,
+    which keeps their data. (The database also refuses, since its foreign keys to students are RESTRICT.)
     """
     if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
         raise HTTPException(status_code=500, detail="Supabase environment configuration missing.")
@@ -420,6 +527,7 @@ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict
     teacher_id = teacher.get("id")
 
     client = request.app.state.http_client
+    _require_uuid(body.classId, "class")
     # 1. Verify the teacher owns this class
     verify_resp = await client.get(
         f"{SUPABASE_URL}/rest/v1/classes?id=eq.{body.classId}&teacher_id=eq.{teacher_id}&select=id",
@@ -432,6 +540,22 @@ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict
     rows = verify_resp.json()
     if not rows or len(rows) == 0:
         raise HTTPException(status_code=403, detail="You do not own this class.")
+
+    # 1b. Refuse when anything would be lost.
+    checks = [
+        ("practice results", "assessments", {"select": "student_id,students!inner(class_id)", "students.class_id": f"eq.{body.classId}", "limit": "1"}),
+        ("activity logs", "activity_logs", {"select": "student_id,students!inner(class_id)", "students.class_id": f"eq.{body.classId}", "limit": "1"}),
+        ("research test attempts", "research_attempts", {"select": "id", "class_id": f"eq.{body.classId}", "limit": "1"}),
+    ]
+    for label, table, params in checks:
+        r = await client.get(f"{SUPABASE_URL}/rest/v1/{table}", params=params, headers=headers)
+        if r.status_code != 200:
+            raise HTTPException(status_code=500, detail=f"Could not check the class for {label}; nothing was deleted.")
+        if r.json():
+            raise HTTPException(
+                status_code=409,
+                detail=f"This class has {label}, so it cannot be deleted. Remove students one by one instead: their results are kept.",
+            )
 
     # 2. Fetch all student IDs in the class
     students_resp = await client.get(
@@ -453,7 +577,9 @@ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict
 
     if del_resp.status_code not in [200, 204]:
         err_data = del_resp.json() if del_resp.headers.get("content-type", "").startswith("application/json") else {}
-        err_msg = err_data.get("msg") or err_data.get("error_description") or del_resp.text
+        err_msg = err_data.get("msg") or err_data.get("message") or err_data.get("error_description") or del_resp.text
+        if "foreign key" in str(err_msg).lower() or err_data.get("code") == "23503":
+            raise HTTPException(status_code=409, detail="This class still has results, so it cannot be deleted. Nothing was deleted.")
         raise HTTPException(status_code=500, detail=f"Failed to delete class: {err_msg}")
 
     # 4. Delete each student's auth account concurrently (best effort cleanup)
@@ -492,6 +618,8 @@ async def reset_student_password(request: Request, body: ResetPasswordRequest, t
     teacher_id = teacher.get("id")
 
     client = request.app.state.http_client
+    _require_uuid(body.studentId, "student")
+    _require_uuid(body.classId, "class")
     # 1. Verify the teacher owns this class (same pattern as unenroll-student)
     verify_resp = await client.get(
         f"{SUPABASE_URL}/rest/v1/students?id=eq.{body.studentId}&class_id=eq.{body.classId}&select=id,class:classes!inner(teacher_id)",
@@ -510,7 +638,7 @@ async def reset_student_password(request: Request, body: ResetPasswordRequest, t
         raise HTTPException(status_code=403, detail="You do not own this class.")
 
     # 2. Calculate password: schoolId padded to 6 chars if shorter
-    new_password = body.schoolId.ljust(6, '0')
+    new_password = _starting_password(body.schoolId)
 
     # 3. Update the auth user's password and flag for password change
     update_resp = await client.put(

@@ -1,0 +1,687 @@
+diff --git a/backend/main.py b/backend/main.py
+index 5b1e05a..516fce5 100644
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -18,6 +18,7 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
+ from slowapi.util import get_remote_address
+ from slowapi.errors import RateLimitExceeded
+ import base64
++from datetime import datetime, timezone
+ import json
+ import redis
+ from rq import Queue
+@@ -156,6 +157,25 @@ class MatteringOppositionRequest(BaseModel):
+     role: str
+     argument: str
+ 
++UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
++
++def _require_uuid(value: str, what: str) -> str:
++    """Ids go into PostgREST query strings: accept real UUIDs only."""
++    if not isinstance(value, str) or not UUID_RE.match(value):
++        raise HTTPException(status_code=400, detail=f"Invalid {what}.")
++    return value
++
++def _service_headers() -> dict:
++    return {
++        "apikey": SUPABASE_SERVICE_ROLE_KEY,
++        "Authorization": f"Bearer {SUPABASE_SERVICE_ROLE_KEY}",
++        "Content-Type": "application/json",
++    }
++
++def _starting_password(school_id: str) -> str:
++    """The first password is the School ID, padded to Supabase's 6-character minimum."""
++    return school_id.ljust(6, '0')
++
+ class StudentEnrollInfo(BaseModel):
+     fullName: str
+     schoolId: str
+@@ -233,15 +253,41 @@ async def verify_authenticated(request: Request, authorization: Optional[str] =
+     """Lightweight auth check: verifies JWT is valid, returns user info. Used for student endpoints."""
+     return await _verify_token(authorization, request)
+ 
++async def _teacher_row(request: Request, user_id: str):
++    """The caller's row in public.teachers (or None), cached for a minute."""
++    cache_key = f"teacher_row:{user_id}"
++    cached = redis_conn.get(cache_key)
++    if cached is not None:
++        return json.loads(cached)
++    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
++        raise HTTPException(status_code=500, detail="Supabase backend configuration is missing.")
++    if not UUID_RE.match(user_id or ""):
++        return None
++    try:
++        resp = await request.app.state.http_client.get(
++            f"{SUPABASE_URL}/rest/v1/teachers",
++            params={"id": f"eq.{user_id}", "select": "id,status,is_admin"},
++            headers=_service_headers(),
++        )
++    except httpx.TransportError:
++        raise HTTPException(status_code=503, detail="Could not reach the login server. Please try again.")
++    if resp.status_code != 200:
++        raise HTTPException(status_code=503, detail="Could not check your teacher account. Please try again.")
++    rows = resp.json()
++    row = rows[0] if rows else None
++    redis_conn.setex(cache_key, 60, json.dumps(row))
++    return row
++
+ async def verify_teacher(request: Request, authorization: Optional[str] = Header(None)):
+-    """Auth check that also verifies the user has the 'teacher' role."""
++    """
++    Auth check for teacher endpoints: the account must have an APPROVED row in public.teachers.
++    (The 'role' in user_metadata is not used: users can edit their own metadata.)
++    """
+     user_info = await _verify_token(authorization, request)
+-    user_metadata = user_info.get("user_metadata", {})
+-    
+-    # Verify role is teacher
+-    if user_metadata.get("role") != "teacher":
+-        raise HTTPException(status_code=403, detail="Access denied. Account is not a teacher.")
+-        
++    row = await _teacher_row(request, user_info.get("id"))
++    if not row or row.get("status") != "approved":
++        raise HTTPException(status_code=403, detail="Access denied. This account is not an approved teacher.")
++    user_info["teacher"] = row
+     return user_info
+ 
+ # --- Endpoints ---
+@@ -277,10 +323,8 @@ async def _enroll_student(client, student, classId, classCode, headers):
+     email = f"student_{sanitized_school_id}@{classCode}.HreFSpeak.com".lower()
+     
+     # Password defaults to School ID, padded to 6 chars if needed
+-    password = student.schoolId
+-    if len(password) < 6:
+-        password = password.ljust(6, '0')
+-        
++    password = _starting_password(student.schoolId)
++
+     payload = {
+         "email": email,
+         "password": password,
+@@ -303,13 +347,56 @@ async def _enroll_student(client, student, classId, classCode, headers):
+         
+         if response.status_code in [200, 201]:
+             return {"success": True, "password": password, "student": student}
+-        else:
+-            err_data = response.json()
+-            err_msg = err_data.get("msg") or err_data.get("error_description") or response.text
+-            return {"success": False, "error": f"{student.fullName} ({student.schoolId}): {err_msg}"}
++        err_data = response.json() if response.headers.get("content-type", "").startswith("application/json") else {}
++        err_msg = err_data.get("msg") or err_data.get("error_description") or response.text
++        if response.status_code == 422 or "already" in str(err_msg).lower():
++            # Same School ID in the same class: a student who was removed earlier comes back with their history.
++            restored = await _restore_removed_student(client, student, classId, password, headers)
++            if restored:
++                return {"success": True, "password": password, "student": student, "restored": True}
++        return {"success": False, "error": f"{student.fullName} ({student.schoolId}): {err_msg}"}
+     except Exception as e:
+         return {"success": False, "error": f"{student.fullName} ({student.schoolId}): {str(e)}"}
+ 
++async def _restore_removed_student(client, student, classId, password, headers) -> bool:
++    """Re-opens the account of a removed student of this class: unban, starting password again, history kept."""
++    found = await client.get(
++        f"{SUPABASE_URL}/rest/v1/students",
++        params={"class_id": f"eq.{classId}", "school_id": f"eq.{student.schoolId}",
++                "removed_at": "not.is.null", "select": "id"},
++        headers=headers,
++    )
++    rows = found.json() if found.status_code == 200 else []
++    if not rows:
++        return False
++    student_id = rows[0]["id"]
++    upd = await client.put(
++        f"{SUPABASE_URL}/auth/v1/admin/users/{student_id}",
++        headers=headers,
++        json={"ban_duration": "none", "password": password, "user_metadata": {"requires_password_change": True}},
++    )
++    if upd.status_code not in (200, 201):
++        return False
++    await client.patch(
++        f"{SUPABASE_URL}/rest/v1/students",
++        params={"id": f"eq.{student_id}"},
++        headers=headers,
++        json={"removed_at": None, "requires_password_change": True, "full_name": student.fullName},
++    )
++    return True
++
++async def _class_of_teacher(client, class_id: str, teacher_id: str):
++    """The class row if this teacher owns it, else None."""
++    resp = await client.get(
++        f"{SUPABASE_URL}/rest/v1/classes",
++        params={"id": f"eq.{class_id}", "teacher_id": f"eq.{teacher_id}", "select": "id,class_code"},
++        headers=_service_headers(),
++    )
++    if resp.status_code != 200:
++        raise HTTPException(status_code=500, detail="Failed to verify class ownership.")
++    rows = resp.json()
++    return rows[0] if rows else None
++
+ @app.post("/teacher/bulk-enroll")
+ @limiter.limit("5/minute")
+ async def bulk_enroll(request: Request, bulk_request: BulkEnrollRequest, teacher: dict = Depends(verify_teacher)):
+@@ -325,14 +412,21 @@ async def bulk_enroll(request: Request, bulk_request: BulkEnrollRequest, teacher
+     success_count = 0
+     failures = []
+     successes = []
+-    
++
++    client = request.app.state.http_client
++    # Only into a class this teacher owns; the class code (part of the login email) comes from the database.
++    _require_uuid(bulk_request.classId, "class")
++    cls = await _class_of_teacher(client, bulk_request.classId, teacher.get("id"))
++    if not cls:
++        raise HTTPException(status_code=403, detail="You do not own this class.")
++    class_code = cls["class_code"]
++
+     semaphore = asyncio.Semaphore(10)
+-    
++
+     async def limited_enroll(client, student):
+         async with semaphore:
+-            return await _enroll_student(client, student, bulk_request.classId, bulk_request.classCode, headers)
+-            
+-    client = request.app.state.http_client
++            return await _enroll_student(client, student, bulk_request.classId, class_code, headers)
++
+     results = await asyncio.gather(*[limited_enroll(client, s) for s in bulk_request.students])
+         
+     for res in results:
+@@ -356,8 +450,9 @@ async def bulk_enroll(request: Request, bulk_request: BulkEnrollRequest, teacher
+ @limiter.limit("10/minute")
+ async def unenroll_student(request: Request, body: UnenrollRequest, teacher: dict = Depends(verify_teacher)):
+     """
+-    Removes a student from a class by deleting their Supabase auth account.
+-    The students table row is expected to cascade-delete via DB trigger/FK.
++    Removes a student from a class WITHOUT deleting anything: their login is switched off (banned) and the
++    students row is marked removed_at, so they disappear from the class lists while their results,
++    recordings and research data stay. Enrolling the same School ID in the same class again re-opens it.
+     """
+     if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+         raise HTTPException(status_code=500, detail="Supabase environment configuration missing.")
+@@ -371,6 +466,8 @@ async def unenroll_student(request: Request, body: UnenrollRequest, teacher: dic
+     # Verify the teacher owns this class
+     teacher_id = teacher.get("id")
+     client = request.app.state.http_client
++    _require_uuid(body.studentId, "student")
++    _require_uuid(body.classId, "class")
+     # Check the student belongs to a class owned by this teacher
+     verify_resp = await client.get(
+         f"{SUPABASE_URL}/rest/v1/students?id=eq.{body.studentId}&class_id=eq.{body.classId}&select=id,class:classes!inner(teacher_id)",
+@@ -388,25 +485,35 @@ async def unenroll_student(request: Request, body: UnenrollRequest, teacher: dic
+     if student_class.get("teacher_id") != teacher_id:
+         raise HTTPException(status_code=403, detail="You do not own this class.")
+ 
+-    # Delete the auth user (students table row cascades)
+-    del_resp = await client.delete(
++    # Switch the login off (about 100 years) instead of deleting the account and, with it, all results.
++    ban_resp = await client.put(
+         f"{SUPABASE_URL}/auth/v1/admin/users/{body.studentId}",
+-        headers=headers
++        headers=headers,
++        json={"ban_duration": "876000h"}
+     )
++    if ban_resp.status_code not in [200, 201]:
++        err_data = ban_resp.json() if ban_resp.headers.get("content-type", "").startswith("application/json") else {}
++        err_msg = err_data.get("msg") or err_data.get("error_description") or ban_resp.text
++        raise HTTPException(status_code=500, detail=f"Failed to switch off the student's login: {err_msg}")
++
++    mark_resp = await client.patch(
++        f"{SUPABASE_URL}/rest/v1/students",
++        params={"id": f"eq.{body.studentId}"},
++        headers=headers,
++        json={"removed_at": datetime.now(timezone.utc).isoformat()}
++    )
++    if mark_resp.status_code not in [200, 204]:
++        raise HTTPException(status_code=500, detail="The login is switched off, but the student could not be hidden from the class list. Try again.")
+ 
+-    if del_resp.status_code not in [200, 204]:
+-        err_data = del_resp.json() if del_resp.headers.get("content-type", "").startswith("application/json") else {}
+-        err_msg = err_data.get("msg") or err_data.get("error_description") or del_resp.text
+-        raise HTTPException(status_code=500, detail=f"Failed to delete student account: {err_msg}")
+-
+-    return {"success": True, "message": "Student unenrolled successfully."}
++    return {"success": True, "message": "Student removed from the class. Their results are kept."}
+ 
+ @app.post("/teacher/delete-class")
+ @limiter.limit("5/minute")
+ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict = Depends(verify_teacher)):
+     """
+-    Deletes a class and all associated student auth accounts.
+-    The classes table cascade handles students, assessments, and activity_logs rows.
++    Deletes a class and its students' accounts, but ONLY when nobody in it has results (practice attempts,
++    activity or research attempts). A class with results is refused: remove students one by one instead,
++    which keeps their data. (The database also refuses, since its foreign keys to students are RESTRICT.)
+     """
+     if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+         raise HTTPException(status_code=500, detail="Supabase environment configuration missing.")
+@@ -420,6 +527,7 @@ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict
+     teacher_id = teacher.get("id")
+ 
+     client = request.app.state.http_client
++    _require_uuid(body.classId, "class")
+     # 1. Verify the teacher owns this class
+     verify_resp = await client.get(
+         f"{SUPABASE_URL}/rest/v1/classes?id=eq.{body.classId}&teacher_id=eq.{teacher_id}&select=id",
+@@ -433,6 +541,22 @@ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict
+     if not rows or len(rows) == 0:
+         raise HTTPException(status_code=403, detail="You do not own this class.")
+ 
++    # 1b. Refuse when anything would be lost.
++    checks = [
++        ("practice results", "assessments", {"select": "student_id,students!inner(class_id)", "students.class_id": f"eq.{body.classId}", "limit": "1"}),
++        ("activity logs", "activity_logs", {"select": "student_id,students!inner(class_id)", "students.class_id": f"eq.{body.classId}", "limit": "1"}),
++        ("research test attempts", "research_attempts", {"select": "id", "class_id": f"eq.{body.classId}", "limit": "1"}),
++    ]
++    for label, table, params in checks:
++        r = await client.get(f"{SUPABASE_URL}/rest/v1/{table}", params=params, headers=headers)
++        if r.status_code != 200:
++            raise HTTPException(status_code=500, detail=f"Could not check the class for {label}; nothing was deleted.")
++        if r.json():
++            raise HTTPException(
++                status_code=409,
++                detail=f"This class has {label}, so it cannot be deleted. Remove students one by one instead: their results are kept.",
++            )
++
+     # 2. Fetch all student IDs in the class
+     students_resp = await client.get(
+         f"{SUPABASE_URL}/rest/v1/students?class_id=eq.{body.classId}&select=id",
+@@ -453,7 +577,9 @@ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict
+ 
+     if del_resp.status_code not in [200, 204]:
+         err_data = del_resp.json() if del_resp.headers.get("content-type", "").startswith("application/json") else {}
+-        err_msg = err_data.get("msg") or err_data.get("error_description") or del_resp.text
++        err_msg = err_data.get("msg") or err_data.get("message") or err_data.get("error_description") or del_resp.text
++        if "foreign key" in str(err_msg).lower() or err_data.get("code") == "23503":
++            raise HTTPException(status_code=409, detail="This class still has results, so it cannot be deleted. Nothing was deleted.")
+         raise HTTPException(status_code=500, detail=f"Failed to delete class: {err_msg}")
+ 
+     # 4. Delete each student's auth account concurrently (best effort cleanup)
+@@ -492,6 +618,8 @@ async def reset_student_password(request: Request, body: ResetPasswordRequest, t
+     teacher_id = teacher.get("id")
+ 
+     client = request.app.state.http_client
++    _require_uuid(body.studentId, "student")
++    _require_uuid(body.classId, "class")
+     # 1. Verify the teacher owns this class (same pattern as unenroll-student)
+     verify_resp = await client.get(
+         f"{SUPABASE_URL}/rest/v1/students?id=eq.{body.studentId}&class_id=eq.{body.classId}&select=id,class:classes!inner(teacher_id)",
+@@ -510,7 +638,7 @@ async def reset_student_password(request: Request, body: ResetPasswordRequest, t
+         raise HTTPException(status_code=403, detail="You do not own this class.")
+ 
+     # 2. Calculate password: schoolId padded to 6 chars if shorter
+-    new_password = body.schoolId.ljust(6, '0')
++    new_password = _starting_password(body.schoolId)
+ 
+     # 3. Update the auth user's password and flag for password change
+     update_resp = await client.put(
+diff --git a/backend/utils/export.py b/backend/utils/export.py
+index 2a3e7d7..cff9688 100644
+--- a/backend/utils/export.py
++++ b/backend/utils/export.py
+@@ -67,12 +67,15 @@ def fetch_export_data(teacher_id, class_id=None, mode=None, days=None):
+             return classes, [], []
+         class_ids = ",".join(c["id"] for c in classes)
+ 
++        # Students removed from a class (removed_at set) are left out, like on the dashboard;
++        # their data stays in the database.
+         students = _get_all(client, "students", {
+             "select": "id,full_name,school_id,class_id", "class_id": f"in.({class_ids})",
+-            "order": "full_name.asc"})
++            "removed_at": "is.null", "order": "full_name.asc"})
+ 
+         base = {
+             "students.class_id": f"in.({class_ids})",
++            "students.removed_at": "is.null",
+             "order": "created_at.desc",
+         }
+         if mode and mode != "all":
+@@ -81,7 +84,7 @@ def fetch_export_data(teacher_id, class_id=None, mode=None, days=None):
+             since = datetime.now(timezone.utc) - timedelta(days=int(days))
+             base["created_at"] = f"gte.{since.isoformat()}"
+         cols = "id,student_id,mode,score,feedback,created_at,duration_seconds"
+-        embed = "students!inner(class_id)"
++        embed = "students!inner(class_id,removed_at)"
+         try:
+             assessments = _get_all(client, "assessments", {**base, "select": f"{cols},transcript,{embed}"})
+         except RuntimeError as e:
+diff --git a/frontend/src/components/Leaderboard.jsx b/frontend/src/components/Leaderboard.jsx
+index 7229e6e..da76417 100644
+--- a/frontend/src/components/Leaderboard.jsx
++++ b/frontend/src/components/Leaderboard.jsx
+@@ -50,7 +50,8 @@ export function Leaderboard({ student }) {
+           const { data: classStudents, error: studentsErr } = await supabase
+             .from('students')
+             .select('id, full_name')
+-            .eq('class_id', student.class_id);
++            .eq('class_id', student.class_id)
++            .is('removed_at', null);
+             
+           if (studentsErr) throw studentsErr;
+           const studentIds = classStudents.map(s => s.id);
+diff --git a/frontend/src/components/StudentLogin.jsx b/frontend/src/components/StudentLogin.jsx
+index 52bba33..bf0ed2f 100644
+--- a/frontend/src/components/StudentLogin.jsx
++++ b/frontend/src/components/StudentLogin.jsx
+@@ -1,9 +1,9 @@
+ import React, { useState } from 'react';
+ import { useNavigate, Link } from 'react-router-dom';
+ import { supabase } from '../utils/supabaseClient';
+-import { Key, Loader2 } from 'lucide-react';
++import { Key } from 'lucide-react';
+ import { Button } from './UI/Button';
+-import { Field, Input, Select } from './UI/Field';
++import { Field, Input } from './UI/Field';
+ import { Alert } from './UI/Alert';
+ import { Logo, Wordmark } from './UI/Logo';
+ 
+@@ -11,67 +11,28 @@ export function StudentLogin() {
+   const navigate = useNavigate();
+   
+   const [classCode, setClassCode] = useState('');
+-  const [studentsList, setStudentsList] = useState([]);
+-  const [selectedStudent, setSelectedStudent] = useState(null);
++  const [schoolId, setSchoolId] = useState('');
+   const [password, setPassword] = useState('');
+   const [newPassword, setNewPassword] = useState('');
+   const [confirmPassword, setConfirmPassword] = useState('');
+   
+-  const [loadingStudents, setLoadingStudents] = useState(false);
+   const [loggingIn, setLoggingIn] = useState(false);
+   const [changingPassword, setChangingPassword] = useState(false);
+   const [error, setError] = useState('');
+   const [success, setSuccess] = useState('');
+ 
+-  // Step 1: When class code is typed, fetch the list of students
+-  const handleClassCodeChange = async (e) => {
+-    const code = e.target.value.trim().toUpperCase().substring(0, 6);
+-    setClassCode(code);
++  // The class list is no longer shown before sign-in (it exposed every student's School ID):
++  // students type their class code and their own School ID.
++  const handleClassCodeChange = (e) => {
++    setClassCode(e.target.value.trim().toUpperCase().substring(0, 6));
+     setError('');
+-    
+-    if (code.length === 6) {
+-      setLoadingStudents(true);
+-      try {
+-        const { data, error: rpcError } = await supabase.rpc('get_students_by_class_code', {
+-          p_class_code: code
+-        });
+-        
+-        if (rpcError) throw rpcError;
+-        
+-        if (data && data.length > 0) {
+-          const sortedData = [...data].sort((a, b) => a.full_name.localeCompare(b.full_name));
+-          setStudentsList(sortedData);
+-          setSelectedStudent(sortedData[0]); // Default to first student
+-        } else {
+-          setStudentsList([]);
+-          setSelectedStudent(null);
+-          setError('No students found for this class code.');
+-        }
+-      } catch (err) {
+-        console.error('Failed to fetch students:', err);
+-        setError('Failed to fetch class. Please check the code.');
+-        setStudentsList([]);
+-        setSelectedStudent(null);
+-      } finally {
+-        setLoadingStudents(false);
+-      }
+-    } else {
+-      setStudentsList([]);
+-      setSelectedStudent(null);
+-    }
+   };
+ 
+-  const handleStudentSelect = (e) => {
+-    const studentId = e.target.value;
+-    const student = studentsList.find(s => s.id === studentId);
+-    setSelectedStudent(student);
+-  };
+-
+-  // Step 2: Login the student
++  // Sign the student in
+   const handleLogin = async (e) => {
+     e.preventDefault();
+-    if (!selectedStudent || !classCode || !password) {
+-      setError('Please fill in all fields.');
++    if (classCode.length !== 6 || !schoolId.trim() || !password) {
++      setError('Please fill in your class code, School ID and password.');
+       return;
+     }
+     
+@@ -79,8 +40,7 @@ export function StudentLogin() {
+     setError('');
+     
+     // Construct dummy email: student_[school_id]@[class_code].HreFSpeak.com (with school_id sanitized)
+-    const rawSchoolId = (selectedStudent.school_id || selectedStudent.id || '').toString();
+-    const sanitizedSchoolId = rawSchoolId.replace(/[^a-zA-Z0-9]/g, '');
++    const sanitizedSchoolId = schoolId.trim().replace(/[^a-zA-Z0-9]/g, '');
+     const dummyEmail = `student_${sanitizedSchoolId}@${classCode}.HreFSpeak.com`.toLowerCase();
+     
+     let loginPassword = password.trim();
+@@ -94,7 +54,12 @@ export function StudentLogin() {
+         password: loginPassword
+       });
+       
+-      if (loginError) throw loginError;
++      if (loginError) {
++        const msg = (loginError.message || '').toLowerCase();
++        if (msg.includes('banned')) throw new Error('This account was removed from its class. Ask your teacher.');
++        if (msg.includes('invalid')) throw new Error('Class code, School ID or password is not right. Check them and try again.');
++        throw loginError;
++      }
+ 
+       // Verify student details
+       const { data: studentProfile, error: profileError } = await supabase
+@@ -229,51 +194,45 @@ export function StudentLogin() {
+       <form onSubmit={handleLogin} className="bg-surface border border-line rounded-2xl shadow-card p-5 sm:p-6 flex flex-col gap-5">
+         {error && <Alert tone="error">{error}</Alert>}
+ 
+-        <Field label="Class code" htmlFor="class-code" hint={studentsList.length === 0 ? "6 letters or numbers. Ask your teacher if you don't know it." : undefined}>
+-          <div className="relative">
+-            <Input
+-              id="class-code"
+-              type="text"
+-              required
+-              value={classCode}
+-              onChange={handleClassCodeChange}
+-              placeholder="e.g. AB12CD"
+-              autoComplete="off"
+-              autoCapitalize="characters"
+-              spellCheck={false}
+-              className="font-semibold tracking-[0.15em] uppercase pr-11"
+-            />
+-            {loadingStudents && (
+-              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-brand animate-spin" aria-label="Finding your class" />
+-            )}
+-          </div>
++        <Field label="Class code" htmlFor="class-code" hint="6 letters or numbers. Ask your teacher if you don't know it.">
++          <Input
++            id="class-code"
++            type="text"
++            required
++            value={classCode}
++            onChange={handleClassCodeChange}
++            placeholder="e.g. AB12CD"
++            autoComplete="off"
++            autoCapitalize="characters"
++            spellCheck={false}
++            className="font-semibold tracking-[0.15em] uppercase"
++          />
+         </Field>
+ 
+-        {studentsList.length > 0 && (
+-          <Field label="Your name">
+-            <Select value={selectedStudent?.id || ''} onChange={handleStudentSelect}>
+-              {studentsList.map((student) => (
+-                <option key={student.id} value={student.id}>
+-                  {student.full_name}
+-                </option>
+-              ))}
+-            </Select>
+-          </Field>
+-        )}
++        <Field label="School ID (NIS)" htmlFor="school-id">
++          <Input
++            id="school-id"
++            type="text"
++            inputMode="numeric"
++            required
++            value={schoolId}
++            onChange={(e) => { setSchoolId(e.target.value); setError(''); }}
++            autoComplete="username"
++            spellCheck={false}
++          />
++        </Field>
+ 
+-        {selectedStudent && (
+-          <Field label="Password" hint="The first time, this is your School ID.">
+-            <Input
+-              type="password"
+-              required
+-              autoComplete="current-password"
+-              value={password}
+-              onChange={(e) => setPassword(e.target.value)}
+-            />
+-          </Field>
+-        )}
++        <Field label="Password" hint="The first time, this is your School ID.">
++          <Input
++            type="password"
++            required
++            autoComplete="current-password"
++            value={password}
++            onChange={(e) => setPassword(e.target.value)}
++          />
++        </Field>
+ 
+-        <Button type="submit" size="lg" fullWidth loading={loggingIn} disabled={!selectedStudent}>
++        <Button type="submit" size="lg" fullWidth loading={loggingIn}>
+           {loggingIn ? 'Signing in...' : 'Start practising'}
+         </Button>
+       </form>
+diff --git a/frontend/src/hooks/useTeacherData.js b/frontend/src/hooks/useTeacherData.js
+index 7a04fb0..f68c959 100644
+--- a/frontend/src/hooks/useTeacherData.js
++++ b/frontend/src/hooks/useTeacherData.js
+@@ -154,7 +154,8 @@ export function useTeacherData(dateFilter = '30days') {
+         const { data: studentsData, error: studentsErr } = await supabase
+           .from('students')
+           .select('*, class:classes(class_name, class_code)')
+-          .in('class_id', classIds);
++          .in('class_id', classIds)
++          .is('removed_at', null); // students removed from a class keep their data but are not listed
+           
+         if (studentsErr) throw studentsErr;
+         setAllStudents(studentsData);
+@@ -178,8 +179,9 @@ export function useTeacherData(dateFilter = '30days') {
+           const { rows: assessmentsData, capped } = await fetchAllPages(() => {
+             let q = supabase
+               .from('assessments')
+-              .select('id, student_id, mode, score, feedback, created_at, duration_seconds, students!inner(full_name, school_id, class_id, class:classes(class_name))')
++              .select('id, student_id, mode, score, feedback, created_at, duration_seconds, students!inner(full_name, school_id, class_id, removed_at, class:classes(class_name))')
+               .in('students.class_id', classIds)
++              .is('students.removed_at', null)
+               .order('created_at', { ascending: false });
+             if (dateLimit) q = q.gte('created_at', dateLimit.toISOString());
+             return q;
+@@ -328,8 +330,8 @@ export function useTeacherData(dateFilter = '30days') {
+   const handleDeleteClass = async (classId, className) => {
+     const confirmed = await confirm({
+       title: 'Delete Class',
+-      message: `Delete class "${className}"? This will permanently delete ALL students, their assessment data, and their activity logs. This action cannot be undone.`,
+-      confirmLabel: 'Delete Class & All Data',
++      message: `Delete class "${className}" and its student accounts? This only works for a class where nobody has results yet; a class with results is refused (remove students one by one instead, which keeps their data).`,
++      confirmLabel: 'Delete Class',
+       variant: 'danger',
+     });
+     if (!confirmed) return;
+@@ -480,7 +482,7 @@ export function useTeacherData(dateFilter = '30days') {
+   const handleUnenrollStudent = async (studentId, studentName, classId) => {
+     const confirmed = await confirm({
+       title: 'Unenroll Student',
+-      message: `Remove "${studentName}" from this class? This will delete their account and all associated assessment data.`,
++      message: `Remove "${studentName}" from this class? Their login is switched off and they leave the class list. Their results and recordings are kept, and adding the same School ID to this class again brings the account back.`,
+       confirmLabel: 'Remove Student',
+       variant: 'danger',
+     });
+@@ -522,7 +524,7 @@ export function useTeacherData(dateFilter = '30days') {
+       setAllStudents(prev => prev.filter(s => s.id !== studentId));
+       setAllAssessments(prev => prev.filter(a => a.student_id !== studentId));
+       setActivityData(prev => prev.filter(a => a.student_id !== studentId));
+-      setActionSuccess(`"${studentName}" has been unenrolled successfully.`);
++      setActionSuccess(`"${studentName}" has been removed from the class. Their results are kept.`);
+     } catch (err) {
+       console.error('Unenroll failed:', err);
+       setActionError(err.message || 'Failed to unenroll student.');
+diff --git a/supabase/migrations/20261127_close_class_code_lookup.sql b/supabase/migrations/20261127_close_class_code_lookup.sql
+new file mode 100644
+index 0000000..54df14a
+--- /dev/null
++++ b/supabase/migrations/20261127_close_class_code_lookup.sql
+@@ -0,0 +1,20 @@
++-- HreFSpeak: close the class-code lookup that showed every student's name and School ID before sign-in.
++-- Run in the hrefSpeak SQL Editor only AFTER the new frontend (login with class code + School ID) is live:
++-- the old login page needs this function.
++do $$
++declare f record;
++begin
++  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
++           where n.nspname = 'public' and p.proname = 'get_students_by_class_code'
++  loop
++    execute format('revoke execute on function %s from anon, authenticated, public', f.sig);
++    raise notice 'Closed %', f.sig;
++  end loop;
++end $$;
++
++-- Check: anon_can_call and users_can_call should both be false.
++select p.oid::regprocedure as function,
++       has_function_privilege('anon', p.oid, 'execute') as anon_can_call,
++       has_function_privilege('authenticated', p.oid, 'execute') as users_can_call
++from pg_proc p join pg_namespace n on n.oid = p.pronamespace
++where n.nspname = 'public' and p.proname = 'get_students_by_class_code';
+diff --git a/supabase/migrations/20261127_keep_student_history.sql b/supabase/migrations/20261127_keep_student_history.sql
+new file mode 100644
+index 0000000..1a3fb68
+--- /dev/null
++++ b/supabase/migrations/20261127_keep_student_history.sql
+@@ -0,0 +1,38 @@
++-- HreFSpeak: removing a student no longer deletes their history. Run in the hrefSpeak SQL Editor
++-- BEFORE deploying the new backend and frontend (they use the removed_at column). Safe to run again.
++begin;
++
++-- 1. "Removed from the class" is now a mark on the student, not a deleted account.
++alter table public.students add column if not exists removed_at timestamptz;
++create index if not exists idx_students_class_active on public.students(class_id) where removed_at is null;
++
++-- 2. Safety net: anything that points at a student (assessments, activity logs, research attempts, ...) no
++--    longer disappears when the student row is deleted; the delete is refused instead. This also protects
++--    against deleting a student's login in the Supabase dashboard by mistake.
++do $$
++declare
++  c record;
++  def text;
++begin
++  for c in
++    select con.conname, con.conrelid::regclass as tbl, pg_get_constraintdef(con.oid) as condef
++    from pg_constraint con
++    where con.contype = 'f'
++      and con.confrelid = 'public.students'::regclass
++      and con.confdeltype = 'c'
++  loop
++    def := replace(c.condef, 'ON DELETE CASCADE', 'ON DELETE RESTRICT');
++    execute format('alter table %s drop constraint %I', c.tbl, c.conname);
++    execute format('alter table %s add constraint %I %s', c.tbl, c.conname, def);
++    raise notice 'Now RESTRICT: %.%', c.tbl, c.conname;
++  end loop;
++end $$;
++
++commit;
++
++-- Check: every row should now say RESTRICT.
++select con.conrelid::regclass as "table", con.conname as "constraint",
++       case con.confdeltype when 'c' then 'CASCADE' when 'r' then 'RESTRICT' when 'a' then 'NO ACTION' when 'n' then 'SET NULL' else con.confdeltype::text end as on_delete
++from pg_constraint con
++where con.contype = 'f' and con.confrelid = 'public.students'::regclass
++order by 1;

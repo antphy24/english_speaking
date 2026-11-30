@@ -154,7 +154,8 @@ export function useTeacherData(dateFilter = '30days') {
         const { data: studentsData, error: studentsErr } = await supabase
           .from('students')
           .select('*, class:classes(class_name, class_code)')
-          .in('class_id', classIds);
+          .in('class_id', classIds)
+          .is('removed_at', null); // students removed from a class keep their data but are not listed
           
         if (studentsErr) throw studentsErr;
         setAllStudents(studentsData);
@@ -178,8 +179,9 @@ export function useTeacherData(dateFilter = '30days') {
           const { rows: assessmentsData, capped } = await fetchAllPages(() => {
             let q = supabase
               .from('assessments')
-              .select('id, student_id, mode, score, feedback, created_at, duration_seconds, students!inner(full_name, school_id, class_id, class:classes(class_name))')
+              .select('id, student_id, mode, score, feedback, created_at, duration_seconds, students!inner(full_name, school_id, class_id, removed_at, class:classes(class_name))')
               .in('students.class_id', classIds)
+              .is('students.removed_at', null)
               .order('created_at', { ascending: false });
             if (dateLimit) q = q.gte('created_at', dateLimit.toISOString());
             return q;
@@ -328,8 +330,8 @@ export function useTeacherData(dateFilter = '30days') {
   const handleDeleteClass = async (classId, className) => {
     const confirmed = await confirm({
       title: 'Delete Class',
-      message: `Delete class "${className}"? This will permanently delete ALL students, their assessment data, and their activity logs. This action cannot be undone.`,
-      confirmLabel: 'Delete Class & All Data',
+      message: `Delete class "${className}" and its student accounts? This only works for a class where nobody has results yet; a class with results is refused (remove students one by one instead, which keeps their data).`,
+      confirmLabel: 'Delete Class',
       variant: 'danger',
     });
     if (!confirmed) return;
@@ -480,7 +482,7 @@ export function useTeacherData(dateFilter = '30days') {
   const handleUnenrollStudent = async (studentId, studentName, classId) => {
     const confirmed = await confirm({
       title: 'Unenroll Student',
-      message: `Remove "${studentName}" from this class? This will delete their account and all associated assessment data.`,
+      message: `Remove "${studentName}" from this class? Their login is switched off and they leave the class list. Their results and recordings are kept, and adding the same School ID to this class again brings the account back.`,
       confirmLabel: 'Remove Student',
       variant: 'danger',
     });
@@ -522,7 +524,7 @@ export function useTeacherData(dateFilter = '30days') {
       setAllStudents(prev => prev.filter(s => s.id !== studentId));
       setAllAssessments(prev => prev.filter(a => a.student_id !== studentId));
       setActivityData(prev => prev.filter(a => a.student_id !== studentId));
-      setActionSuccess(`"${studentName}" has been unenrolled successfully.`);
+      setActionSuccess(`"${studentName}" has been removed from the class. Their results are kept.`);
     } catch (err) {
       console.error('Unenroll failed:', err);
       setActionError(err.message || 'Failed to unenroll student.');

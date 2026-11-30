@@ -50,7 +50,8 @@ export function Leaderboard({ student }) {
           const { data: classStudents, error: studentsErr } = await supabase
             .from('students')
             .select('id, full_name')
-            .eq('class_id', student.class_id);
+            .eq('class_id', student.class_id)
+            .is('removed_at', null);
             
           if (studentsErr) throw studentsErr;
           const studentIds = classStudents.map(s => s.id);
