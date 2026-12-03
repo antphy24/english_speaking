@@ -70,8 +70,8 @@ export function AppShell({
           <Logo size="sm" markOnly />
           <a
             href="https://href.institute"
-            aria-label="Open HreF app launcher"
-            title="All HreF apps"
+            aria-label="Open HreF Institute Portal"
+            title="HreF Institute Portal"
             className="w-11 h-11 shrink-0 flex items-center justify-center rounded-[10px] border border-line text-ink-subtle hover:text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring"
           >
             <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -123,8 +123,8 @@ export function AppShell({
           <Logo />
           <a
             href="https://href.institute"
-            aria-label="Open HreF app launcher"
-            title="All HreF apps"
+            aria-label="Open HreF Institute Portal"
+            title="HreF Institute Portal"
             className="w-10 h-10 shrink-0 flex items-center justify-center rounded-[10px] border border-line text-ink-subtle hover:text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring"
           >
             <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
