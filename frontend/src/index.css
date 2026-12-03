@@ -29,6 +29,14 @@
     --c-danger: 180 35 24;
     --c-danger-solid: 217 45 32;
     --c-danger-tint: 254 237 235;
+    --c-info: 23 92 211;
+    --c-info-tint: 239 248 255;
+    --c-selection: 238 240 255;
+
+    --radius-control: 10px;
+    --radius-card: 16px;
+    --motion-fast: 150ms;
+    --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dark {
@@ -52,6 +60,9 @@
     --c-danger: 255 138 128;
     --c-danger-solid: 217 45 32;
     --c-danger-tint: 59 26 26;
+    --c-info: 132 190 255;
+    --c-info-tint: 24 45 76;
+    --c-selection: 35 43 77;
   }
 }
 
