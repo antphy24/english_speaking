@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { LogOut, Moon, Sun } from 'lucide-react';
+import { LayoutGrid, LogOut, Moon, Sun } from 'lucide-react';
 import Logo from './Logo';
 import useSwipeRow from '../../hooks/useSwipeRow';
 import { useTheme } from '../../utils/theme';
@@ -68,6 +68,14 @@ export function AppShell({
       <div className="md:hidden bg-surface border-b border-line">
         <div className="flex items-center gap-2.5 px-4 pt-3 pb-2.5">
           <Logo size="sm" markOnly />
+          <a
+            href="https://href.institute"
+            aria-label="Open HreF app launcher"
+            title="All HreF apps"
+            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-[10px] border border-line text-ink-subtle hover:text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring"
+          >
+            <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
+          </a>
           <div className="flex-1 min-w-0 leading-tight">
             {user?.name && <div className="text-sm font-semibold truncate">{user.name}</div>}
             {user?.subtitle && <div className="text-xs text-ink-subtle truncate">{user.subtitle}</div>}
@@ -111,8 +119,16 @@ export function AppShell({
 
       {/* ---------- Laptop: sidebar ---------- */}
       <aside className="hidden md:flex md:flex-col w-64 shrink-0 h-screen sticky top-0 bg-surface border-r border-line px-4 py-6 gap-7 overflow-y-auto">
-        <div className="px-2">
+        <div className="px-2 flex items-center justify-between gap-2">
           <Logo />
+          <a
+            href="https://href.institute"
+            aria-label="Open HreF app launcher"
+            title="All HreF apps"
+            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-[10px] border border-line text-ink-subtle hover:text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring"
+          >
+            <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
+          </a>
         </div>
 
         {navItems.length > 0 && (
