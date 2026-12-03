@@ -51,3 +51,11 @@ From `frontend/`:
 - `npm run lint`
 
 For screen-level work, manually check light and dark themes and the relevant speaking mode. For recording-related screens, verify idle, recording, stopping, error, and disabled states without changing backend behavior.
+
+
+## HreF app launcher shell extension
+
+- The shared `AppShell` adds a compact `All HreF apps` icon link beside the existing HreFSpeak logo in both the phone top bar and desktop sidebar.
+- The link returns to `https://href.institute`, where the authenticated Portal app grid remains the central app launcher and applies its existing access filtering.
+- Preserve the Plus Jakarta Sans identity, blue theme tokens, existing theme toggle, swipeable mobile navigation, safe-area refinements, and current sign-out behavior.
+- Do not move or resize recording controls, alter microphone/touch interactions, or change speech, scoring, routing, or backend behavior.
