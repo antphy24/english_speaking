@@ -41,6 +41,10 @@ export default {
           ink: token('brand-ink'),        // brand-coloured text
           ring: token('brand-ring'),      // focus ring
         },
+        // Accent is neutral; use brand tokens for HreFSpeak identity and actions.
+        accent: token('surface-muted'),
+        selection: token('selection'),
+        info: { DEFAULT: token('info'), tint: token('info-tint') },
         success: { DEFAULT: token('success'), tint: token('success-tint') },
         warning: { DEFAULT: token('warning'), tint: token('warning-tint') },
         danger: {
