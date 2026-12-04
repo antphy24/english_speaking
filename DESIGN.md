@@ -8,7 +8,7 @@ HreFSpeak is a focused speaking-practice and assessment product. The interface s
 
 - Keep the existing Vite + React + Tailwind CSS 3 architecture. Do not migrate this app to Next.js, Tailwind 4, or a monorepo.
 - Use Plus Jakarta Sans, already loaded by `index.html`.
-- Preserve the HreFSpeak royal-blue identity (`--c-brand`) and the existing HreF/Speak wordmark treatment.
+- Preserve the HreFSpeak orange identity (`--c-brand`, the logo colour `#d9541e`, deepened to `#c2461a` for button contrast) and the existing HreF/Speak wordmark treatment.
 - Keep the RGB-channel token convention in `src/index.css`; use Tailwind utilities backed by those tokens.
 - Use semantic roles: canvas, surface, muted surface, line, ink, brand, status, info, and selection.
 - `accent` is neutral. Do not use it as a synonym for the HreFSpeak brand; use `brand` for primary actions and identity.

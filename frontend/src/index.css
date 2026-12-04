@@ -17,11 +17,11 @@
     --c-ink: 16 24 40;
     --c-ink-muted: 71 84 103;
     --c-ink-subtle: 93 107 130;
-    --c-brand: 52 70 212;
-    --c-brand-hover: 42 57 181;
-    --c-brand-tint: 238 240 255;
-    --c-brand-ink: 45 60 192;
-    --c-brand-ring: 221 225 255;
+    --c-brand: 194 70 26;
+    --c-brand-hover: 168 60 21;
+    --c-brand-tint: 253 241 234;
+    --c-brand-ink: 173 61 20;
+    --c-brand-ring: 251 217 200;
     --c-success: 6 118 71;
     --c-success-tint: 232 247 238;
     --c-warning: 160 74 5;
@@ -31,7 +31,7 @@
     --c-danger-tint: 254 237 235;
     --c-info: 23 92 211;
     --c-info-tint: 239 248 255;
-    --c-selection: 238 240 255;
+    --c-selection: 253 241 234;
 
     --radius-control: 10px;
     --radius-card: 16px;
@@ -48,11 +48,11 @@
     --c-ink: 242 244 248;
     --c-ink-muted: 180 188 203;
     --c-ink-subtle: 152 162 179;
-    --c-brand: 85 102 232;
-    --c-brand-hover: 101 119 240;
-    --c-brand-tint: 35 43 77;
-    --c-brand-ink: 179 188 255;
-    --c-brand-ring: 52 64 128;
+    --c-brand: 200 74 27;
+    --c-brand-hover: 217 84 30;
+    --c-brand-tint: 58 35 24;
+    --c-brand-ink: 244 162 126;
+    --c-brand-ring: 107 52 32;
     --c-success: 95 214 155;
     --c-success-tint: 18 48 31;
     --c-warning: 253 186 77;
@@ -62,7 +62,7 @@
     --c-danger-tint: 59 26 26;
     --c-info: 132 190 255;
     --c-info-tint: 24 45 76;
-    --c-selection: 35 43 77;
+    --c-selection: 58 35 24;
   }
 }
 
