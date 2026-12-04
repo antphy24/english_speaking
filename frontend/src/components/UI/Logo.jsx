@@ -1,9 +1,9 @@
 import React from 'react';
 
 /**
- * HreFSpeak mark: the HreF linked-tiles mark with the sound bars in its brass meeting space
+ * HreFSpeak mark: the HreF "Link" mark with a microphone in its orange square
  * (master files live in the href-institute repo under brand/), with optional wordmark.
- * The back ring follows the brand token and the front ring the ink token, so it adapts to dark mode.
+ * The outline square follows the ink token, so it adapts to dark mode; the square's colour is the fixed logo colour.
  *   <Logo />            mark + name
  *   <Logo size="lg" />  bigger, for sign-in pages
  *   <Logo markOnly />
@@ -17,11 +17,9 @@ const SIZES = {
 export function Mark({ className = '' }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <path d="M30 23H41V34A7 7 0 0 1 34 41H23V30A7 7 0 0 1 30 23Z" fill="#e0a85a" />
-      <g transform="translate(32 32) scale(.78)" fill="#1b2438"><rect x="-7.5" y="-5" width="3.6" height="10" rx="1.8" /><rect x="-1.8" y="-9.5" width="3.6" height="19" rx="1.8" /><rect x="3.9" y="-6.5" width="3.6" height="13" rx="1.8" /></g>
-      <rect x="8" y="8" width="36" height="36" rx="10" fill="none" style={{ stroke: "rgb(var(--c-brand))" }} strokeWidth="6" />
-      <rect x="20" y="20" width="36" height="36" rx="10" fill="none" style={{ stroke: "rgb(var(--c-ink))" }} strokeWidth="6" />
-      <path d="M14 44H26" fill="none" style={{ stroke: "rgb(var(--c-brand))" }} strokeWidth="6" />
+      <rect x="12" y="12" width="30" height="30" rx="8" fill="none" style={{ stroke: "rgb(var(--c-ink))" }} strokeWidth="5.5" />
+      <rect x="24" y="24" width="30" height="30" rx="8" fill="#d9541e" />
+      <g transform="translate(39 39) scale(0.75) translate(-12 -12)" fill="none" stroke="#ffffff" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></g>
     </svg>
   );
 }
