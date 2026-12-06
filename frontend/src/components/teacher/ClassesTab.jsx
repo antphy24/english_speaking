@@ -88,7 +88,7 @@ export function ClassesTab({
                 value={newClassName}
                 onChange={e => setNewClassName(e.target.value)}
                 placeholder="e.g. Grade 10 English A"
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring transition-all text-sm font-medium"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm font-medium"
               />
             </div>
             <div>
@@ -99,7 +99,7 @@ export function ClassesTab({
                 value={newClassCode}
                 onChange={e => setNewClassCode(e.target.value)}
                 placeholder="e.g. G10ENGA"
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring transition-all text-sm font-medium"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm font-medium"
               />
             </div>
             <div>
@@ -108,7 +108,7 @@ export function ClassesTab({
                 required
                 value={newGradeLevel}
                 onChange={e => setNewGradeLevel(e.target.value)}
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring transition-all text-sm font-medium"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm font-medium"
               >
                 <option value="General">General</option>
                 <option value="Grade 10">Grade 10</option>
@@ -201,7 +201,7 @@ export function ClassesTab({
                   value={bulkStudentsText}
                   onChange={e => setBulkStudentsText(e.target.value)}
                   placeholder={"John Doe,SD-10492\nJane Smith,SD-10519\nMichael Johnson,SD-10928"}
-                  className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring transition-all text-sm tabular-nums leading-relaxed"
+                  className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm tabular-nums leading-relaxed"
                 />
                 <p className="text-xs text-ink-subtle italic">
                   Enter one student per line. Password will default to their School ID. Emails will generate as student_[SchoolID]@[ClassCode].HreFSpeak.com.
@@ -377,7 +377,7 @@ export function ClassesTab({
                   type="text" 
                   value={editStudentName} 
                   onChange={e => setEditStudentName(e.target.value)} 
-                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring transition-all" 
+                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all" 
                   placeholder="Full Name"
                 />
               </div>
@@ -387,7 +387,7 @@ export function ClassesTab({
                   type="text" 
                   value={editSchoolId} 
                   onChange={e => setEditSchoolId(e.target.value)} 
-                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm tabular-nums focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring transition-all" 
+                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm tabular-nums focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all" 
                   placeholder="School ID"
                 />
               </div>

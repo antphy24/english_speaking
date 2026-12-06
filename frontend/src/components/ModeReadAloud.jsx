@@ -305,7 +305,7 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
                     type="button"
                     onClick={() => setSelectedParagraph(p)}
                     aria-pressed={active}
-                    className={`shrink-0 md:w-full text-left px-4 py-3.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${
+                    className={`shrink-0 md:w-full text-left px-4 py-3.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       paragraphsList.length > 1 ? 'w-[72%]' : 'w-full'
                     } ${
                       active
@@ -361,7 +361,7 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
                 type="button"
                 aria-label={isRecording ? `Recording in progress, ${recordingTime} seconds. Tap to stop` : 'Tap to record your reading'}
                 style={{ touchAction: 'manipulation', WebkitTouchCallout: 'none', WebkitTapHighlightColor: 'transparent' }}
-                className={`relative w-16 h-16 md:w-[72px] md:h-[72px] rounded-full flex items-center justify-center text-white transition-colors select-none shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${
+                className={`relative w-16 h-16 md:w-[72px] md:h-[72px] rounded-full flex items-center justify-center text-white transition-colors select-none shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isRecording
                     ? 'bg-danger-solid animate-mic-ring'
                     : 'bg-brand hover:bg-brand-hover shadow-mic active:scale-95'

@@ -115,7 +115,7 @@ export default function ScorerDashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
               {list.map((x, i) => (
                 <button key={x.id} type="button" onClick={() => open(x.id)}
-                        className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${x.scored_by_me ? 'bg-success-tint border-success/30' : 'bg-surface border-line hover:border-brand'}`}>
+                        className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${x.scored_by_me ? 'bg-success-tint border-success/30' : 'bg-surface border-line hover:border-brand'}`}>
                   {x.scored_by_me ? <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-label="Scored" /> : <Circle className="w-5 h-5 text-ink-subtle shrink-0" aria-label="Not scored yet" />}
                   <div>
                     <div className="text-xs text-ink-subtle">#{i + 1}</div>

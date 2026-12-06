@@ -56,7 +56,7 @@ export function AppShell({
       onClick={onSignOut}
       aria-label="Sign out"
       title="Sign out"
-      className={`w-11 h-11 shrink-0 flex items-center justify-center rounded-[10px] text-ink-subtle hover:text-danger hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${extra}`}
+      className={`w-11 h-11 shrink-0 flex items-center justify-center rounded-[10px] text-ink-subtle hover:text-danger hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${extra}`}
     >
       <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
     </button>
@@ -68,7 +68,7 @@ export function AppShell({
       href="https://href.institute"
       aria-label="All HreF apps"
       title="All HreF apps"
-      className={`shrink-0 flex items-center justify-center rounded-[10px] text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${extra}`}
+      className={`shrink-0 flex items-center justify-center rounded-[10px] text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${extra}`}
     >
       <InstituteMark className="w-6 h-6" />
     </a>
@@ -144,7 +144,7 @@ export function AppShell({
                     type="button"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => onSelect?.(key)}
-                    className={`flex items-center gap-3 w-full min-h-[44px] px-3 rounded-[10px] text-sm text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${
+                    className={`flex items-center gap-3 w-full min-h-[44px] px-3 rounded-[10px] text-sm text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       active
                         ? 'bg-surface-muted text-ink font-semibold shadow-[inset_2px_0_0_rgb(var(--c-brand))]'
                         : 'text-ink-muted font-medium hover:bg-surface-muted hover:text-ink'

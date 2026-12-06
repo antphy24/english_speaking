@@ -18,7 +18,7 @@ export const RecordButton = React.forwardRef(function RecordButton(
       type="button"
       disabled={disabled}
       aria-label={props['aria-label'] || (isRecording ? 'Stop recording' : 'Start recording')}
-      className={`relative ${box} rounded-full flex items-center justify-center text-white transition-colors select-none shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`relative ${box} rounded-full flex items-center justify-center text-white transition-colors select-none shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed ${
         isRecording ? 'bg-danger-solid animate-mic-ring' : 'bg-brand hover:bg-brand-hover shadow-mic active:scale-95'
       } ${className}`}
       {...props}

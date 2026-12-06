@@ -37,7 +37,7 @@ export function useReadingSize() {
 const BTN =
   'w-10 h-9 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-muted ' +
   'disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed ' +
-  'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
 export function TextSizeControl({ canShrink, canGrow, shrink, grow, className = '' }) {
   return (

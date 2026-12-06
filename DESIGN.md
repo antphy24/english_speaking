@@ -91,4 +91,4 @@ For screen-level work, manually check light and dark themes and the relevant spe
 - Neutral tokens in `src/index.css` (canvas, surface, line, ink) carry the family values as RGB channels; brand and status tokens stay HreFSpeak's own. The interface keeps Plus Jakarta Sans.
 - `Wordmark` in `UI/Logo.jsx` draws "HreFSpeak" from the kit's outlined Geist 650 paths, so the name matches the other apps. `--c-wordmark-app` is the logo orange (lighter in dark mode).
 - `AppShell` starts with the family bar (Institute mark to the Portal, hairline, lockup); the active item uses the 2px brand line (sidebar) or a brand border (phone chips) on a neutral surface. The Institute line sits under the account card and the sign-in screens.
-- Focus rings keep HreFSpeak's 4px `brand-ring` for now; moving them to the 2px family ring is a later pass across all screens.
+- Focus: 2px family ring in the brand colour (`focus-visible:ring-2 ring-brand`); text inputs use `ring-brand/30` with the brand border.

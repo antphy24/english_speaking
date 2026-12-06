@@ -23,7 +23,7 @@ export default function StudentTestBanner({ studentId }) {
     <div className="space-y-2.5">
       {tests.map((t) => (
         <button key={t.test_id} type="button" onClick={() => navigate(`/speaking-test/${t.test_id}`)}
-                className="w-full flex items-center gap-4 text-left bg-warning-tint border border-warning/30 hover:border-warning/60 rounded-2xl px-4 py-3.5 md:px-5 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring">
+                className="w-full flex items-center gap-4 text-left bg-warning-tint border border-warning/30 hover:border-warning/60 rounded-2xl px-4 py-3.5 md:px-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           <span className="w-10 h-10 rounded-full bg-surface text-warning flex items-center justify-center shrink-0">
             <ClipboardCheck className="w-5 h-5" aria-hidden="true" />
           </span>

@@ -168,7 +168,7 @@ export default function AttemptViewer({ detail, mode = 'teacher', title, onClose
                   {[1, 2, 3, 4, 5].map((lvl) => (
                     <button key={lvl} type="button" title={levels[a]?.[lvl]}
                             onClick={() => setForm((f) => ({ ...f, [a]: lvl }))}
-                            className={`min-h-[44px] rounded-xl border text-base font-bold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${
+                            className={`min-h-[44px] rounded-xl border text-base font-bold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                               form[a] === lvl ? 'bg-brand border-brand text-white' : 'bg-surface border-line-strong text-ink-muted hover:border-brand'}`}
                             aria-pressed={form[a] === lvl}>
                       {lvl}
