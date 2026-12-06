@@ -262,7 +262,7 @@ export function Leaderboard({ student }) {
                       id="leaderboard-material"
                       value={activeMaterialFilter}
                       onChange={(e) => setActiveMaterialFilter(e.target.value)}
-                      className="bg-surface border border-line-strong text-ink text-sm rounded-lg px-2.5 min-h-[40px] focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring flex-1 min-w-0 sm:flex-none sm:w-72"
+                      className="bg-surface border border-line-strong text-ink text-sm rounded-lg px-2.5 min-h-[40px] focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 flex-1 min-w-0 sm:flex-none sm:w-72"
                     >
                       <option value="all">All materials</option>
                       {uniqueMaterials.map(mat => (

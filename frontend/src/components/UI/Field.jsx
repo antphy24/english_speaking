@@ -6,7 +6,7 @@ const widthOf = (className = '') => (/(^|\s)(w-|min-w-)/.test(className) ? '' : 
 const CONTROL =
   'min-h-[44px] px-3.5 bg-surface border border-line-strong rounded-[10px] text-ink text-[15px] ' +
   'placeholder:text-ink-subtle transition-shadow ' +
-  'focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring ' +
+  'focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 ' +
   'disabled:bg-surface-muted disabled:text-ink-subtle disabled:cursor-not-allowed';
 
 const INVALID = 'border-danger focus:border-danger focus:ring-danger-tint';

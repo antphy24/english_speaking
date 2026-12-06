@@ -59,3 +59,36 @@ For screen-level work, manually check light and dark themes and the relevant spe
 - The link returns to `https://href.institute`. HreFSpeak currently has a separate authentication backend and is not listed in the Portal app grid; keep the label as a Portal link until the two access systems are intentionally integrated.
 - Preserve the Plus Jakarta Sans identity, blue theme tokens, existing theme toggle, swipeable mobile navigation, safe-area refinements, and current sign-out behavior.
 - Do not move or resize recording controls, alter microphone/touch interactions, or change speech, scoring, routing, or backend behavior.
+
+## HreF family (shared by every app)
+
+- **Ground:** Paper and Night neutrals from `href-institute/brand/family/`, in every app and both themes: Paper
+  `#f5f6f9`, cards white, borders `#dfe2ea`, text Ink `#16181d`, muted text `#596075`; Night `#12151d`, cards
+  `#1a1e28`, borders `#2c3243`, text `#e7e9ef`, muted text `#9aa1b4`. Dark shells (HreFTrack's student and admin
+  sidebars) use Night, not slate or black.
+- **Family bar:** the top left of every app is the same cluster: the Institute mark (ink, or white on Night) linking
+  to `https://href.institute`, a 1px hairline, then the app lockup linking to the app's home. It sits in the top bar
+  or at the top of the sidebar. The Portal's access-filtered app grid is the app switcher; apps do not list other apps.
+- **Wordmark:** "HreF" in the text colour and the app name in its logo colour (a lighter step of it on Night), Geist
+  650 at -2% tracking, or the outlined lockup from `brand/lockup/` where the UI font is not Geist.
+- **Colour budget:** the app colour appears on the mark and app name, the main button, the active navigation
+  indicator, the focus ring, and progress and charts. It never fills headers, sidebars, page grounds, headings or
+  cards, and there are no gradients, glows or blurred colour shapes. Navigation icons are neutral. Status colours
+  stay semantic.
+- **Active navigation:** the current item is in full text colour on the muted surface with a 2px app-colour line on
+  its leading edge (sidebar) or under it (top bar), and carries `aria-current="page"`.
+- **Shape and motion:** 10px corners for controls, 12px for cards, 16px for dialogs and the login card. Focus: 2px
+  ring in the app colour. Motion about 150ms ease-out, none under reduced motion.
+- **Login:** the app lockup above a 16px-corner card on Paper: "Log in" heading, labelled fields, main button in the
+  app colour, one help line; role choices (student, teacher, admin) as a segmented control inside the card. Below the
+  card, the small Institute line.
+- **Institute line:** one quiet line with the small Institute mark and "HreF Institute", at the foot of the page or
+  sidebar.
+- **Labels:** sentence case. No tracked capitals.
+
+### In HreFSpeak
+
+- Neutral tokens in `src/index.css` (canvas, surface, line, ink) carry the family values as RGB channels; brand and status tokens stay HreFSpeak's own. The interface keeps Plus Jakarta Sans.
+- `Wordmark` in `UI/Logo.jsx` draws "HreFSpeak" from the kit's outlined Geist 650 paths, so the name matches the other apps. `--c-wordmark-app` is the logo orange (lighter in dark mode).
+- `AppShell` starts with the family bar (Institute mark to the Portal, hairline, lockup); the active item uses the 2px brand line (sidebar) or a brand border (phone chips) on a neutral surface. The Institute line sits under the account card and the sign-in screens.
+- Focus: 2px family ring in the brand colour (`focus-visible:ring-2 ring-brand`); text inputs use `ring-brand/30` with the brand border.

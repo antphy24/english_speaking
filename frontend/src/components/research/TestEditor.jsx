@@ -3,7 +3,7 @@ import { Save, Plus, Trash2, Image as ImageIcon, Upload, AlertTriangle } from 'l
 import { researchRequest } from '../../utils/researchApi';
 import { supabaseTeacher } from '../../utils/supabaseClient';
 
-const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring';
+const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-2 focus:ring-brand/30';
 
 function nextId(prefix, existing) {
   let n = existing.length + 1;

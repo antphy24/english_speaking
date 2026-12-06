@@ -5,7 +5,7 @@ import { UserPlus, LogIn } from 'lucide-react';
 import { Button } from './UI/Button';
 import { Field, Input } from './UI/Field';
 import { Alert } from './UI/Alert';
-import { Logo } from './UI/Logo';
+import { Logo, InstituteLine } from './UI/Logo';
 
 export function TeacherLogin() {
   const navigate = useNavigate();
@@ -107,14 +107,14 @@ export function TeacherLogin() {
     <div className="min-h-screen bg-canvas text-ink flex flex-col items-center px-4 py-10 sm:py-16">
       <div className="w-full max-w-[420px] flex-1 flex flex-col">
         <div className="flex flex-col items-center text-center gap-4 mb-7">
-          <Logo size="lg" markOnly />
+          <Logo size="lg" />
           <div className="space-y-1.5">
             <h1 className="text-[26px] font-bold tracking-tight">{isSignUp ? 'Create a teacher account' : 'Teacher sign-in'}</h1>
             <p className="text-[15px] text-ink-muted">Manage classes, materials and your students' results.</p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-surface border border-line rounded-2xl shadow-card p-5 sm:p-6 flex flex-col gap-5">
+        <form onSubmit={handleSubmit} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
           {error && <Alert tone="error">{error}</Alert>}
           {success && <Alert tone="success">{success}</Alert>}
 
@@ -148,6 +148,7 @@ export function TeacherLogin() {
           <Link to="/student/login" className="font-semibold text-brand-ink hover:underline underline-offset-4">Go to student sign-in</Link>
         </p>
       </div>
+      <InstituteLine className="pt-6" />
     </div>
   );
 }

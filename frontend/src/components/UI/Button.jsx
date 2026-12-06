@@ -55,7 +55,7 @@ export const Button = React.forwardRef(function Button(
       aria-busy={loading || undefined}
       className={[
         'inline-flex items-center justify-center font-semibold whitespace-nowrap select-none transition-colors',
-        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         'disabled:opacity-50 disabled:cursor-not-allowed',
         VARIANTS[variant] || VARIANTS.primary,
         iconOnly ? ICON_ONLY[size] : SIZES[size],

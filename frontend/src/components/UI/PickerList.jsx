@@ -24,7 +24,7 @@ export function PickerList({ title, items = [], selectedId, onSelect, disabled =
               disabled={disabled}
               onClick={() => onSelect?.(item)}
               aria-pressed={active}
-              className={`shrink-0 md:w-full text-left px-4 py-3.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`shrink-0 md:w-full text-left px-4 py-3.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed ${
                 items.length > 1 ? 'w-[72%]' : 'w-full'
               } ${active ? 'bg-brand-tint border-brand ring-1 ring-inset ring-brand' : 'bg-surface border-line hover:border-line-strong'}`}
             >

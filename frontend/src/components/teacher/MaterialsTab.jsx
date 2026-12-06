@@ -35,7 +35,7 @@ function DurationInput({ field, seconds, onChange, label }) {
   const box = 'w-7 bg-transparent text-center text-sm font-semibold text-ink tabular-nums outline-none';
   return (
     <div
-      className="inline-flex items-center h-9 px-2 bg-surface border border-line-strong rounded-lg focus-within:border-brand focus-within:ring-4 focus-within:ring-brand-ring shrink-0"
+      className="inline-flex items-center h-9 px-2 bg-surface border border-line-strong rounded-lg focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/30 shrink-0"
       title={`Allowed ${shortDuration(field.min)} – ${shortDuration(field.max)}`}
     >
       <input inputMode="numeric" aria-label={`${label} minutes`} value={shown.m}
@@ -446,13 +446,13 @@ export function MaterialsTab({
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Search title or text"
             aria-label="Search materials"
-            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring"
+            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
           />
           <select
             value={filterClass}
             onChange={(e) => setFilterClass(e.target.value)}
             aria-label="Filter by class"
-            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring"
+            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
           >
             <option value="all">All classes</option>
             <option value="global">Global materials only</option>

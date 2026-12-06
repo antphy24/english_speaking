@@ -5,18 +5,19 @@
 @tailwind utilities;
 
 /* ---------- Design tokens ----------
+   Neutrals (canvas, surface, line, ink) are the HreF family Paper/Night set: href-institute brand/family/tokens.rgb.css.
    One place for every colour. Tailwind reads them as `bg-canvas`, `text-ink`, `bg-brand`...
    (see tailwind.config.js). Values are "R G B". Dark mode = class "dark" on <html>. */
 @layer base {
   :root {
-    --c-canvas: 246 247 249;
+    --c-canvas: 245 246 249;
     --c-surface: 255 255 255;
-    --c-surface-muted: 242 244 247;
-    --c-line: 228 231 236;
-    --c-line-strong: 208 213 221;
-    --c-ink: 16 24 40;
-    --c-ink-muted: 71 84 103;
-    --c-ink-subtle: 93 107 130;
+    --c-surface-muted: 238 240 245;
+    --c-line: 223 226 234;
+    --c-line-strong: 200 204 216;
+    --c-ink: 22 24 29;
+    --c-ink-muted: 89 96 117;
+    --c-ink-subtle: 101 109 130;
     --c-brand: 194 70 26;
     --c-brand-hover: 168 60 21;
     --c-brand-tint: 253 241 234;
@@ -32,6 +33,7 @@
     --c-info: 23 92 211;
     --c-info-tint: 239 248 255;
     --c-selection: 253 241 234;
+    --c-wordmark-app: 217 84 30;
 
     --radius-control: 10px;
     --radius-card: 16px;
@@ -40,14 +42,14 @@
   }
 
   .dark {
-    --c-canvas: 15 19 32;
-    --c-surface: 22 27 43;
-    --c-surface-muted: 31 37 56;
-    --c-line: 42 50 72;
-    --c-line-strong: 58 68 96;
-    --c-ink: 242 244 248;
-    --c-ink-muted: 180 188 203;
-    --c-ink-subtle: 152 162 179;
+    --c-canvas: 18 21 29;
+    --c-surface: 26 30 40;
+    --c-surface-muted: 34 39 53;
+    --c-line: 44 50 67;
+    --c-line-strong: 61 67 84;
+    --c-ink: 231 233 239;
+    --c-ink-muted: 154 161 180;
+    --c-ink-subtle: 134 141 160;
     --c-brand: 200 74 27;
     --c-brand-hover: 217 84 30;
     --c-brand-tint: 58 35 24;
@@ -63,6 +65,7 @@
     --c-info: 132 190 255;
     --c-info-tint: 24 45 76;
     --c-selection: 58 35 24;
+    --c-wordmark-app: 244 162 126;
   }
 }
 

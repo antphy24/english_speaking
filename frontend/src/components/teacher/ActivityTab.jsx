@@ -226,7 +226,7 @@ export function ActivityTab({
           <select
             value={selectedActivityClass}
             onChange={(e) => setSelectedActivityClass(e.target.value)}
-            className="px-4 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring min-w-[200px]"
+            className="px-4 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 min-w-[200px]"
           >
             <option value="all">All Classes</option>
             {classesList.map(c => (

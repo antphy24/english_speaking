@@ -283,7 +283,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
                   type="button"
                   onClick={() => setRole(value)}
                   aria-pressed={role === value}
-                  className={`min-h-[56px] px-4 py-2.5 rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${
+                  className={`min-h-[56px] px-4 py-2.5 rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     role === value ? 'bg-brand-tint border-brand ring-1 ring-inset ring-brand' : 'bg-surface border-line-strong hover:bg-surface-muted'
                   }`}
                 >

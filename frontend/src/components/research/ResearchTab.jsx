@@ -10,7 +10,7 @@ import TestEditor from './TestEditor';
 import CapacityPanel from './CapacityPanel';
 import AttemptViewer from './AttemptViewer';
 
-const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-4 focus:ring-brand-ring';
+const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-2 focus:ring-brand/30';
 const btn = 'inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-surface border border-line-strong text-sm font-semibold text-ink hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed';
 
 // ------------------------------------------------------------------------------------------------
