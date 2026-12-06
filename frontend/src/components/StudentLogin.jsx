@@ -5,7 +5,7 @@ import { Key } from 'lucide-react';
 import { Button } from './UI/Button';
 import { Field, Input } from './UI/Field';
 import { Alert } from './UI/Alert';
-import { Logo, Wordmark } from './UI/Logo';
+import { Logo, InstituteLine } from './UI/Logo';
 
 export function StudentLogin() {
   const navigate = useNavigate();
@@ -134,6 +134,7 @@ export function StudentLogin() {
   const shell = (children) => (
     <div className="min-h-screen bg-canvas text-ink flex flex-col items-center px-4 py-10 sm:py-16">
       <div className="w-full max-w-[420px] flex-1 flex flex-col">{children}</div>
+      <InstituteLine className="pt-6" />
     </div>
   );
 
@@ -150,7 +151,7 @@ export function StudentLogin() {
           </p>
         </div>
 
-        <form onSubmit={handlePasswordChange} className="bg-surface border border-line rounded-2xl shadow-card p-5 sm:p-6 flex flex-col gap-5">
+        <form onSubmit={handlePasswordChange} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
           {error && <Alert tone="error">{error}</Alert>}
           {success && <Alert tone="success">{success}</Alert>}
 
@@ -184,14 +185,14 @@ export function StudentLogin() {
   return shell(
     <>
       <div className="flex flex-col items-center text-center gap-4 mb-7">
-        <Logo size="lg" markOnly />
+        <Logo size="lg" />
         <div className="space-y-1.5">
-          <h1 className="text-[26px] font-bold tracking-tight">Welcome to <Wordmark /></h1>
+          <h1 className="text-[26px] font-bold tracking-tight">Log in</h1>
           <p className="text-[15px] text-ink-muted">Practise speaking English and get feedback on every attempt.</p>
         </div>
       </div>
 
-      <form onSubmit={handleLogin} className="bg-surface border border-line rounded-2xl shadow-card p-5 sm:p-6 flex flex-col gap-5">
+      <form onSubmit={handleLogin} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
         {error && <Alert tone="error">{error}</Alert>}
 
         <Field label="Class code" htmlFor="class-code" hint="6 letters or numbers. Ask your teacher if you don't know it.">

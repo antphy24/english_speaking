@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { LayoutGrid, LogOut, Moon, Sun } from 'lucide-react';
-import Logo from './Logo';
+import { LogOut, Moon, Sun } from 'lucide-react';
+import Logo, { InstituteMark, InstituteLine } from './Logo';
 import useSwipeRow from '../../hooks/useSwipeRow';
 import { useTheme } from '../../utils/theme';
 
@@ -62,20 +62,26 @@ export function AppShell({
     </button>
   );
 
+  // The Institute mark links back to the Portal, whose app grid is the HreF app switcher.
+  const portalLink = (extra = '') => (
+    <a
+      href="https://href.institute"
+      aria-label="All HreF apps"
+      title="All HreF apps"
+      className={`shrink-0 flex items-center justify-center rounded-[10px] text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${extra}`}
+    >
+      <InstituteMark className="w-6 h-6" />
+    </a>
+  );
+
   return (
     <div className="min-h-screen bg-canvas text-ink md:flex">
       {/* ---------- Phone: top bar (scrolls away, so reading space is not lost) ---------- */}
       <div className="md:hidden bg-surface border-b border-line">
         <div className="flex items-center gap-2.5 px-4 pt-3 pb-2.5">
+          {portalLink('w-11 h-11 -ml-2')}
+          <span aria-hidden="true" className="w-px h-5 bg-line shrink-0" />
           <Logo size="sm" markOnly />
-          <a
-            href="https://href.institute"
-            aria-label="Open HreF Institute Portal"
-            title="HreF Institute Portal"
-            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-[10px] border border-line text-ink-subtle hover:text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring"
-          >
-            <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
-          </a>
           <div className="flex-1 min-w-0 leading-tight">
             {user?.name && <div className="text-sm font-semibold truncate">{user.name}</div>}
             {user?.subtitle && <div className="text-xs text-ink-subtle truncate">{user.subtitle}</div>}
@@ -104,7 +110,7 @@ export function AppShell({
                   onClick={() => onSelect?.(key)}
                   className={`shrink-0 inline-flex items-center gap-2 h-10 px-3.5 rounded-full border text-sm whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-brand-tint border-brand text-brand-ink font-semibold'
+                      ? 'bg-surface border-brand text-ink font-semibold'
                       : 'bg-surface border-line text-ink-muted font-medium'
                   }`}
                 >
@@ -119,16 +125,11 @@ export function AppShell({
 
       {/* ---------- Laptop: sidebar ---------- */}
       <aside className="hidden md:flex md:flex-col w-64 shrink-0 h-screen sticky top-0 bg-surface border-r border-line px-4 py-6 gap-7 overflow-y-auto">
-        <div className="px-2 flex items-center justify-between gap-2">
+        {/* HreF family bar: Institute mark back to the Portal, hairline, HreFSpeak lockup. */}
+        <div className="flex items-center gap-2.5">
+          {portalLink('w-10 h-10')}
+          <span aria-hidden="true" className="w-px h-5 bg-line shrink-0" />
           <Logo />
-          <a
-            href="https://href.institute"
-            aria-label="Open HreF Institute Portal"
-            title="HreF Institute Portal"
-            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-[10px] border border-line text-ink-subtle hover:text-ink hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring"
-          >
-            <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
-          </a>
         </div>
 
         {navItems.length > 0 && (
@@ -145,7 +146,7 @@ export function AppShell({
                     onClick={() => onSelect?.(key)}
                     className={`flex items-center gap-3 w-full min-h-[44px] px-3 rounded-[10px] text-sm text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring ${
                       active
-                        ? 'bg-brand-tint text-brand-ink font-semibold'
+                        ? 'bg-surface-muted text-ink font-semibold shadow-[inset_2px_0_0_rgb(var(--c-brand))]'
                         : 'text-ink-muted font-medium hover:bg-surface-muted hover:text-ink'
                     }`}
                   >
@@ -170,7 +171,7 @@ export function AppShell({
           {user && (
             <div className="flex items-center gap-3 p-3 border border-line rounded-xl">
               <span
-                className="w-9 h-9 shrink-0 rounded-full bg-brand-tint text-brand-ink flex items-center justify-center text-[13px] font-bold"
+                className="w-9 h-9 shrink-0 rounded-full border border-line bg-surface-muted text-ink flex items-center justify-center text-[13px] font-bold"
                 aria-hidden="true"
               >
                 {initials(user.name)}
@@ -183,6 +184,7 @@ export function AppShell({
             </div>
           )}
           {footerNote && <p className="px-3 text-xs text-ink-subtle">{footerNote}</p>}
+          <InstituteLine className="px-3 pt-1" />
         </div>
       </aside>
 
