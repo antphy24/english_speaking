@@ -353,7 +353,15 @@ def cmd_check(cfg, args):
         if blockers:
             say("\nBLOCKED: " + "; ".join(blockers))
             return 1
-        say("\nNothing blocks the copy.")
+        flags = []
+        if new_students:
+            flags.append("--add-new-people")
+        if any(s["state"] in ("left school", "no ID") for s in students):
+            flags.append("--allow-unmatched")
+            say("Student rows of people who left school (or have no ID) are copied with their history but get no login.")
+        say("\nNothing blocks the copy. On the switch-over evening run:")
+        say("  python scripts/move_to_href_school.py copy " + " ".join(flags) +
+            ("   (leave out --add-new-people if you fixed those students instead)" if new_students else ""))
         return 0
 
 
