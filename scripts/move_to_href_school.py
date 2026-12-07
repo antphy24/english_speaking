@@ -14,7 +14,7 @@ What `copy` does, in order:
   4. gives HreFSpeak access in core.app_access (app 'speak': student / teacher / admin)
   5. makes the research scorers' logins again (same ids; the teacher sets new passwords in the Research tab)
   6. copies the recordings into the buckets speak-recordings and speak-research
-  7. runs supabase/href-school/02_speak_rules.sql (helpers, row rules, grants)
+  7. runs supabase/href-school/speak_rules.sql (helpers, row rules, grants)
 The old project is only read, never changed: it stays as the fallback.
 
 Settings come from scripts/.env.move (never commit it), see scripts/README-move.md:
@@ -39,7 +39,7 @@ except ImportError:
     sys.exit('Missing packages. Run: pip install "psycopg[binary]" httpx')
 
 HERE = Path(__file__).resolve().parent
-RULES_SQL = HERE.parent / "supabase" / "href-school" / "02_speak_rules.sql"
+RULES_SQL = HERE.parent / "supabase" / "href-school" / "speak_rules.sql"
 SCHEMA = "speak"
 APP = "speak"
 LOGIN_DOMAIN = "id.href.institute"
