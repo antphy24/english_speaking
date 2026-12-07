@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Users, Award, BookOpen, BarChart2, RefreshCw, FlaskConical, Activity } from 'lucide-react';
+import { Users, Award, BookOpen, BarChart2, RefreshCw, FlaskConical, Activity, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { AppShell } from './UI/AppShell';
 import { PageHeader } from './UI/PageHeader';
 import { Button } from './UI/Button';
@@ -99,6 +100,7 @@ export function TeacherDashboard() {
   const [dateFilter, setDateFilter] = useState('30days');
   const [reviewRecord, setReviewRecord] = useState(null); // score row opened in the review panel
   const data = useTeacherData(dateFilter);
+  const navigate = useNavigate();
 
   if (data.loadingAuth) {
     return (
@@ -151,6 +153,9 @@ export function TeacherDashboard() {
           description={TAB_DESCRIPTIONS[activeTab]}
           actions={
             <>
+              {data.teacher?.is_admin && (
+                <Button variant="secondary" icon={Shield} onClick={() => navigate('/admin/dashboard')}>Teachers</Button>
+              )}
               <Select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}

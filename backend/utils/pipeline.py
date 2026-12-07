@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from rq import Queue
 
-from utils import ai, storage
+from utils import ai, storage, supa
 
 r = ai.redis_conn
 
@@ -420,7 +420,7 @@ def _supabase_insert(row):
         raise RuntimeError("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured")
     force_ipv4 = os.getenv("FORCE_IPV4", "true").lower() == "true"
     transport = httpx.HTTPTransport(local_address="0.0.0.0", retries=2) if force_ipv4 else None
-    with httpx.Client(timeout=20, transport=transport) as client:
+    with httpx.Client(timeout=20, transport=transport, event_hooks=supa.schema_hooks()) as client:
         resp = client.post(
             f"{url}/rest/v1/assessments",
             headers={"apikey": key, "Authorization": f"Bearer {key}",

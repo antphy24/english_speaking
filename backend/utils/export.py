@@ -12,6 +12,8 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 import httpx
+
+from utils import supa
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -32,7 +34,7 @@ _ILLEGAL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 def _client():
     force_ipv4 = os.getenv("FORCE_IPV4", "true").lower() == "true"
     transport = httpx.HTTPTransport(local_address="0.0.0.0", retries=2) if force_ipv4 else None
-    return httpx.Client(timeout=60, transport=transport)
+    return httpx.Client(timeout=60, transport=transport, event_hooks=supa.schema_hooks())
 
 
 def _headers():

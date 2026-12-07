@@ -31,3 +31,8 @@ test_env/
 
 # Backup transcriber model downloaded by check_local_asr.py
 backend/models/
+
+# Move to href-school (scripts/move_to_href_school.py): settings and reports with personal data stay local
+scripts/.env.move
+scripts/teachers.csv
+scripts/move-report.csv

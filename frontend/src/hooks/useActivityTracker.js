@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { supabase } from '../utils/supabaseClient';
+import { supabase, DB_SCHEMA } from '../utils/supabaseClient';
 
 const IDLE_THRESHOLD_MS = 120_000;   // 2 minutes without interaction → idle
 const FLUSH_INTERVAL_MS = 60_000;    // flush every 60 seconds
@@ -105,6 +105,7 @@ export default function useActivityTracker({ studentId, classId, activeMode }) {
         keepalive: true,
         headers: {
           'Content-Type': 'application/json',
+          'Content-Profile': DB_SCHEMA,
           'apikey': supabaseAnonKey,
           'Authorization': `Bearer ${token}`
         },

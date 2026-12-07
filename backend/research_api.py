@@ -413,7 +413,9 @@ def add_scorer(study_id, teacher_id, body: ScorerCreate):
         raise ResearchError("Please enter the scorer's name.")
     resp = _auth_admin("POST", "/users", {
         "email": scorer_email(username), "password": body.password, "email_confirm": True,
-        "user_metadata": {"role": "scorer", "full_name": name, "username": username}})
+        "user_metadata": {"role": "scorer", "full_name": name, "username": username},
+        # app_metadata cannot be changed by the user: on href-school this is what marks a scorer login.
+        "app_metadata": {"kind": "scorer"}})
     if resp.status_code not in (200, 201):
         text = resp.text.lower()
         if "already" in text or resp.status_code == 422:
@@ -702,7 +704,9 @@ def build_router(verify_authenticated, verify_teacher, redis_conn):
     q_score = Queue("research_score", connection=redis_conn)
 
     def role(user):
-        return (user.get("user_metadata") or {}).get("role")
+        # href-school: the backend worked the role out from core.app_access (verify_authenticated); the old
+        # project put it in the login's metadata.
+        return user.get("speak_role") or (user.get("user_metadata") or {}).get("role")
 
     async def verify_student(user: dict = Depends(verify_authenticated)):
         if role(user) != "student":

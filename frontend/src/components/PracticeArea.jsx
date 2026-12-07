@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabaseClient';
+import { loadMyStudent, signOut } from '../utils/me';
 import ModeReadAloud from './ModeReadAloud';
 import ModeQA from './ModeQA';
 import ModeConversation from './ModeConversation';
@@ -92,23 +93,16 @@ export function PracticeArea() {
         return;
       }
 
-      // Fetch student info
-      const { data: profile, error } = await supabase
-        .from('students')
-        .select('*, class:classes(class_name, class_code)')
-        .eq('id', user.id)
-        .single();
-
-      if (error || !profile) {
-        console.error('Not a student profile:', error);
-        await supabase.auth.signOut();
-        navigate('/student/login');
-        return;
+      // The signed-in person's class row (shared HreF login: one row per class, the picked one is remembered)
+      let profile = null;
+      try {
+        ({ student: profile } = await loadMyStudent());
+      } catch (error) {
+        console.error('Could not load the student profile:', error);
       }
-
-      // Check if student still needs password change
-      if (profile.requires_password_change) {
-        navigate('/student/login'); // StudentLogin will intercept and show change password screen
+      if (!profile) {
+        // Not in a HreFSpeak class (or a teacher): the sign-in page explains and routes them.
+        navigate('/student/login');
         return;
       }
 
@@ -163,7 +157,7 @@ export function PracticeArea() {
       variant: 'logout',
     });
     if (confirmed) {
-      await supabase.auth.signOut();
+      await signOut();
       navigate('/student/login');
     }
   };
