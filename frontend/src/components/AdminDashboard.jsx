@@ -157,13 +157,13 @@ export function AdminDashboard() {
         <section className="bg-surface border border-line rounded-2xl p-5 sm:p-6 space-y-4">
           <div>
             <h2 className="text-lg font-bold">Add a teacher</h2>
-            <p className="text-sm text-ink-muted">By NIK. Someone already on HreF keeps their password; someone new starts with their NIK.</p>
+            <p className="text-sm text-ink-muted">By NIK. Someone already on HreF keeps their password; someone new to HreF needs a name and starts with their NIK as the password.</p>
           </div>
           <form onSubmit={addTeacher} className="grid gap-4 sm:grid-cols-[1fr_1fr_10rem_auto] sm:items-end">
             <Field label="NIK">
               <Input value={newId} onChange={(e) => setNewId(e.target.value)} required autoComplete="off" spellCheck={false} />
             </Field>
-            <Field label="Full name" optional hint="Only for someone new to HreF.">
+            <Field label="Full name (if new to HreF)">
               <Input value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="off" />
             </Field>
             <Field label="Role">
