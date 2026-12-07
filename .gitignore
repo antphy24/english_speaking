@@ -36,3 +36,4 @@ backend/models/
 scripts/.env.move
 scripts/teachers.csv
 scripts/move-report.csv
+scripts/nis-fixes.csv

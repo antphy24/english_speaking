@@ -38,6 +38,9 @@ python scripts/move_to_href_school.py check
 - `scripts/move-report.csv` lists students whose NIS is not on the school list, people marked "left school",
   and teachers without a NIK. Fix the NIS in HreFSpeak or the person on the school list, then check again.
   Students who really are new to HreF can be added during the copy with `--add-new-people`.
+- A student whose NIS was typed wrongly in HreFSpeak (or a nickname / made-up NIS) is fixed with
+  `scripts/nis-fixes.csv` (columns `login,correct_id`: the old HreFSpeak login email and the real ID as written on
+  the school list). The copy links that row to the right person and corrects its NIS.
 
 ## 2. Switch-over evening
 

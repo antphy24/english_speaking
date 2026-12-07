@@ -526,7 +526,7 @@ async def _ensure_school_login(client, typed_id: str, name: str, class_name: str
         return {"error": "no ID"}
     core = supa.core_headers(_service_headers(), write=True)
     resp = await client.get(f"{SUPABASE_URL}/rest/v1/people", headers=core, params={
-        "login_id": f"eq.{lid}", "select": "id,login_id,full_name,status,auth_user_id"})
+        "login_id": f"ilike.{lid}", "select": "id,login_id,full_name,status,auth_user_id"})
     if resp.status_code != 200:
         return {"error": "could not read the school list"}
     person = (resp.json() or [None])[0]
@@ -1033,7 +1033,7 @@ async def set_teacher(request: Request, body: TeacherAccess, admin: dict = Depen
     client = request.app.state.http_client
     if body.role is None:
         lid = supa.login_id_of(body.id)
-        people = await _rest_get(request, "people", {"login_id": f"eq.{lid}", "select": "id,auth_user_id"},
+        people = await _rest_get(request, "people", {"login_id": f"ilike.{lid}", "select": "id,auth_user_id"},
                                  supa.core_headers(_service_headers()))
         if not people:
             raise HTTPException(status_code=404, detail="Nobody with this ID is on the school list.")

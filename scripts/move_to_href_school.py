@@ -49,6 +49,7 @@ BUCKETS = {  # old bucket -> new bucket
 }
 REPORT = HERE / "move-report.csv"
 TEACHERS_CSV = HERE / "teachers.csv"
+NIS_FIXES_CSV = HERE / "nis-fixes.csv"  # login,correct_id: a student row whose NIS was typed wrong in HreFSpeak
 
 
 # ------------------------------------------------------------------------------------------------ settings
@@ -225,7 +226,7 @@ def has_table(conn, schema, table):
 
 def people_by_login(new):
     rows = new.execute("select id, login_id, full_name, status, auth_user_id from core.people").fetchall()
-    return {r[1]: {"id": r[0], "login_id": r[1], "full_name": r[2], "status": r[3], "auth_user_id": r[4]} for r in rows}
+    return {r[1].lower(): {"id": r[0], "login_id": r[1], "full_name": r[2], "status": r[3], "auth_user_id": r[4]} for r in rows}
 
 
 def read_teachers_csv():
@@ -235,13 +236,24 @@ def read_teachers_csv():
         return {(r.get("email") or "").strip().lower(): (r.get("nik") or "").strip() for r in csv.DictReader(f)}
 
 
+def read_nis_fixes():
+    """{old login email: the student's real ID as written}, from scripts/nis-fixes.csv (optional)."""
+    if not NIS_FIXES_CSV.exists():
+        return {}
+    with NIS_FIXES_CSV.open(newline="") as f:
+        return {(r.get("login") or "").strip().lower(): (r.get("correct_id") or "").strip()
+                for r in csv.DictReader(f) if (r.get("correct_id") or "").strip()}
+
+
 def gather(old, new):
     """Students and teachers of the old project, each matched to the school list."""
     people = people_by_login(new)
     students = old.execute("""
-        select s.id, s.full_name, s.school_id, s.removed_at, c.class_name
+        select s.id, s.full_name, s.school_id, s.removed_at, c.class_name, lower(u.email)
         from public.students s left join public.classes c on c.id = s.class_id
+        left join auth.users u on u.id = s.id
     """).fetchall()
+    fixes = read_nis_fixes()
     teachers = old.execute("""
         select t.id, t.full_name, t.status, t.is_admin, lower(u.email)
         from public.teachers t left join auth.users u on u.id = t.id order by t.full_name
@@ -249,14 +261,18 @@ def gather(old, new):
     nik_of = read_teachers_csv()
 
     out_students = []
-    for sid, name, school_id, removed_at, class_name in students:
+    for sid, name, school_id, removed_at, class_name, email in students:
+        fixed = fixes.get(email or "")
+        if fixed:
+            school_id = fixed
         lid = login_id_of(school_id)
         person = people.get(lid)
         state = ("no ID" if not lid else "new to the school list" if not person
                  else "left school" if person["status"] != "active" else "has a login" if person["auth_user_id"]
                  else "gets a login")
         out_students.append({"id": sid, "name": name, "school_id": school_id, "login_id": lid, "class": class_name,
-                             "removed": removed_at is not None, "person": person, "state": state})
+                             "removed": removed_at is not None, "person": person, "state": state,
+                             "fixed": bool(fixed)})
     out_teachers = []
     for tid, name, status, is_admin, email in teachers:
         nik = nik_of.get(email or "", "")
@@ -307,6 +323,9 @@ def cmd_check(cfg, args):
             say(f"Enum type copied: {name} {labels}")
 
         students, teachers = gather(old, new)
+        n_fixed = sum(1 for s in students if s["fixed"])
+        if n_fixed:
+            say(f"\n{n_fixed} student rows take their ID from {NIS_FIXES_CSV.name}.")
         say("\nStudent rows (one per class):")
         for state in ("has a login", "gets a login", "new to the school list", "left school", "no ID"):
             rows = [s for s in students if s["state"] == state]
@@ -487,6 +506,8 @@ def cmd_copy(cfg, args):
                     linked[lid] = pid
                     made += created
                 new.execute(f"update {SCHEMA}.students set person_id = %s where id = %s", (linked[lid], s["id"]))
+                if s["fixed"]:
+                    new.execute(f"update {SCHEMA}.students set school_id = %s where id = %s", (s["school_id"], s["id"]))
             say(f"  {len(linked)} students linked, {made} new logins")
 
             teacher_cols = [r[0] for r in new.execute("""
