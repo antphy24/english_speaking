@@ -295,9 +295,19 @@ def gather(old, new):
 
 # ------------------------------------------------------------------------------------------------ check
 
+
+def db_connect(url):
+    """Connect with Supabase's per-statement time limits switched off for this session only:
+    copying activity_logs takes longer than the default limit."""
+    conn = psycopg.connect(url)
+    conn.execute("set statement_timeout = 0")
+    conn.execute("set idle_in_transaction_session_timeout = 0")
+    conn.commit()
+    return conn
+
 def cmd_check(cfg, args):
     oldapi = Api(cfg["OLD_SUPABASE_URL"], cfg["OLD_SERVICE_ROLE_KEY"])
-    with psycopg.connect(cfg["OLD_DATABASE_URL"]) as old, psycopg.connect(cfg["NEW_DATABASE_URL"]) as new:
+    with db_connect(cfg["OLD_DATABASE_URL"]) as old, db_connect(cfg["NEW_DATABASE_URL"]) as new:
         tables = old_tables(old)
         say("Old project tables:")
         for t in tables:
@@ -434,7 +444,7 @@ def copy_files(cfg):
 
 def cmd_copy(cfg, args):
     newapi = Api(cfg["NEW_SUPABASE_URL"], cfg["NEW_SERVICE_ROLE_KEY"])
-    with psycopg.connect(cfg["OLD_DATABASE_URL"]) as old, psycopg.connect(cfg["NEW_DATABASE_URL"]) as new:
+    with db_connect(cfg["OLD_DATABASE_URL"]) as old, db_connect(cfg["NEW_DATABASE_URL"]) as new:
         students, teachers = gather(old, new)
         problems = []
         if any(t["state"] == "no NIK in teachers.csv" for t in teachers):
