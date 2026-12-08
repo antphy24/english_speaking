@@ -50,9 +50,16 @@ export async function whoAmI() {
 
 /** Sets a new shared HreF password (every HreF app) and clears the "change your first password" mark. */
 export async function changeMyPassword(password) {
+  const { data: { session } } = await supabase.auth.getSession();
+  const email = session?.user?.email;
   const { status, body } = await authed('/me/password', { method: 'POST', body: JSON.stringify({ password }) });
   if (status !== 200) throw new Error(body?.detail || 'Could not change the password. Please try again.');
-  await supabase.auth.refreshSession();
+  // Changing the password ends the login's sessions on the server, so the current one can no longer be refreshed
+  // or checked. Log in again with the new password to get a fresh session (and the cleared "change" mark).
+  const { error } = email
+    ? await supabase.auth.signInWithPassword({ email, password })
+    : await supabase.auth.refreshSession();
+  if (error) throw new Error('Your new password is saved. Please log in again with it.');
 }
 
 /**
