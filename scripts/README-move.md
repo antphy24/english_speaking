@@ -58,7 +58,16 @@ python scripts/move_to_href_school.py check
    - `SUPABASE_DB_SCHEMA` = `speak`
    - `RECORDINGS_BUCKET` = `speak-recordings`, `RESEARCH_BUCKET` = `speak-research`
    - `ALLOWED_ORIGINS` keeps the HreFSpeak site address
-   Restart the Space.
+
+   Then put the new backend code on the Space (it does not follow GitHub by itself):
+   ```bash
+   git checkout main && git pull
+   pip install -U huggingface_hub && hf auth login      # token with write access
+   hf upload USER/SPACE backend . --repo-type=space \
+     --exclude "__pycache__/*" --exclude "*/__pycache__/*" --exclude ".env*" \
+     --exclude "service_account*.json" --exclude "*.webm" --exclude "=*"
+   ```
+   The Space rebuilds; wait for "Running".
 5. Vercel (HreFSpeak project > Settings > Environment Variables, Production):
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` = href-school values
    - `VITE_SUPABASE_SCHEMA` = `speak`
