@@ -29,6 +29,7 @@ import os
 import re
 import secrets
 import sys
+import time
 from pathlib import Path
 
 try:
@@ -88,7 +89,7 @@ def say(msg=""):
 class Api:
     def __init__(self, url, key):
         self.url, self.key = url, key
-        self.http = httpx.Client(timeout=120)
+        self.http = httpx.Client(timeout=httpx.Timeout(300, connect=30))
 
     def h(self, extra=None):
         return {"apikey": self.key, "Authorization": f"Bearer {self.key}", **(extra or {})}
@@ -424,6 +425,19 @@ def ensure_login(new, api, users, person_row, lid, name, typed, class_or_unit, k
     return pid, auth_id, created
 
 
+def with_retries(step, what, tries=5):
+    """Storage sometimes stalls on a big file: wait and try again before giving up."""
+    for n in range(1, tries + 1):
+        try:
+            return step()
+        except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError) as e:
+            if n == tries:
+                raise
+            wait = 5 * n
+            say(f"    {what}: {type(e).__name__}, trying again in {wait}s ({n}/{tries - 1})")
+            time.sleep(wait)
+
+
 def copy_files(cfg):
     oldapi = Api(cfg["OLD_SUPABASE_URL"], cfg["OLD_SERVICE_ROLE_KEY"])
     newapi = Api(cfg["NEW_SUPABASE_URL"], cfg["NEW_SERVICE_ROLE_KEY"])
@@ -437,7 +451,7 @@ def copy_files(cfg):
         todo = [(p, m) for p, m in files if p not in have]
         say(f"  {ob} -> {nb}: {len(files)} files, {len(todo)} to copy")
         for i, (path, mime) in enumerate(todo, 1):
-            newapi.upload(nb, path, oldapi.download(ob, path), mime)
+            with_retries(lambda: newapi.upload(nb, path, oldapi.download(ob, path), mime), path)
             if i % 100 == 0:
                 say(f"    {i}/{len(todo)}")
 
