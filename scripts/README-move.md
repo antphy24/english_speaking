@@ -65,7 +65,8 @@ python scripts/move_to_href_school.py check
    pip install -U huggingface_hub && hf auth login      # token with write access
    hf upload USER/SPACE backend . --repo-type=space \
      --exclude "__pycache__/*" --exclude "*/__pycache__/*" --exclude ".env*" \
-     --exclude "service_account*.json" --exclude "*.webm" --exclude "=*"
+     --exclude "service_account*.json" --exclude "*.webm" --exclude "=*" \
+     --exclude "*venv*/*" --exclude "test_env/*"
    ```
    The Space rebuilds; wait for "Running".
 5. Vercel (HreFSpeak project > Settings > Environment Variables, Production):
