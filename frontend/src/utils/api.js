@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { studentHeaders } from './me';
 
 let _cachedToken = null;
 let _tokenExpiry = 0;
@@ -31,6 +32,7 @@ export async function fetchWithRetry(url, options = {}, retries = 5, delay = 150
     if (token) {
       options.headers = {
         ...options.headers,
+        ...studentHeaders(),
         'Authorization': `Bearer ${token}`
       };
     }

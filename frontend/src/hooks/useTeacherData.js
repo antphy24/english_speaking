@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabaseTeacher as supabase } from '../utils/supabaseClient';
+import { whoAmI, signOut } from '../utils/me';
 import { useConfirm } from '../components/UI/ConfirmModal';
 import { MATERIAL_TIMER_MODES, compactModeTimers } from '../utils/timerSettings';
 
@@ -107,15 +108,20 @@ export function useTeacherData(dateFilter = '30days') {
         return;
       }
       
-      const { data: profile, error } = await supabase
-        .from('teachers')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-        
+      // Shared HreF login: teacher access is the HreFSpeak role on the school list. The backend makes the
+      // teacher's row on their first visit, so ask it before reading the row.
+      let who = null;
+      try {
+        who = await whoAmI();
+      } catch (err) {
+        console.error('Could not check the teacher account:', err);
+      }
+      const { data: profile, error } = who && (who.role === 'teacher' || who.role === 'admin')
+        ? await supabase.from('teachers').select('*').eq('id', user.id).single()
+        : { data: null, error: null };
+
       if (error || !profile) {
-        console.error('Not a teacher:', error);
-        await supabase.auth.signOut();
+        // Not a teacher (the login stays: other HreF apps use it). The sign-in page routes them.
         navigate('/teacher/login');
         return;
       }
@@ -258,7 +264,7 @@ export function useTeacherData(dateFilter = '30days') {
       variant: 'logout',
     });
     if (confirmed) {
-      await supabase.auth.signOut();
+      await signOut();
       navigate('/teacher/login');
     }
   };
@@ -559,7 +565,7 @@ export function useTeacherData(dateFilter = '30days') {
   const handleResetStudentPassword = async (studentId, schoolId, studentName, classId) => {
     const confirmed = await confirm({
       title: 'Reset Password',
-      message: `Reset password for "${studentName}"? Their password will be reset to their school ID (${schoolId}) and they will be forced to change it on their next login.`,
+      message: `Reset the HreF password of "${studentName}"? It becomes their NIS (${schoolId}) in every HreF app, and they choose a new one at their next login.`,
       confirmLabel: 'Reset Password',
       variant: 'warning',
     });
@@ -596,7 +602,6 @@ export function useTeacherData(dateFilter = '30days') {
       }
 
       setActionSuccess(`Password reset successfully for "${studentName}".`);
-      setAllStudents(prev => prev.map(s => s.id === studentId ? { ...s, requires_password_change: true } : s));
     } catch (err) {
       console.error('Reset password failed:', err);
       setActionError(err.message || 'Failed to reset password.');

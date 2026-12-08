@@ -204,7 +204,7 @@ export function ClassesTab({
                   className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm tabular-nums leading-relaxed"
                 />
                 <p className="text-xs text-ink-subtle italic">
-                  Enter one student per line. Password will default to their School ID. Emails will generate as student_[SchoolID]@[ClassCode].HreFSpeak.com.
+                  Enter one student per line. They log in with their NIS and their HreF password. Someone new to HreF starts with their NIS as the password.
                 </p>
               </div>
 
@@ -293,11 +293,6 @@ export function ClassesTab({
             <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-4">
               <h3 className="font-bold text-base text-ink flex flex-wrap items-center gap-2">
                 Students in {selectedClass.class_name} ({classStudents.length})
-                <span className="text-xs font-semibold bg-surface-muted px-2.5 py-1 rounded-full">
-                  <span className="text-warning">{allStudents.filter(s => s.class_id === selectedClass.id && s.requires_password_change).length} New</span>
-                  <span className="text-ink-subtle mx-1.5">•</span>
-                  <span className="text-success">{allStudents.filter(s => s.class_id === selectedClass.id && !s.requires_password_change).length} Ready</span>
-                </span>
               </h3>
               {allStudents.filter(s => s.class_id === selectedClass.id).length === 0 ? (
                 <p className="text-ink-subtle text-xs italic">No students registered in this class.</p>
@@ -308,8 +303,6 @@ export function ClassesTab({
                       <tr className="bg-surface-muted text-ink-muted text-[13px] border-b border-line sticky top-0">
                         <th className="py-3 px-4">Student Name</th>
                         <th className="py-3 px-4">School ID</th>
-                        <th className="py-3 px-4">Initial Login Email</th>
-                        <th className="py-3 px-4 text-center">Status</th>
                         <th className="py-3 px-4 text-center">Action</th>
                       </tr>
                     </thead>
@@ -318,14 +311,6 @@ export function ClassesTab({
                         <tr key={student.id} className="hover:bg-surface-muted">
                           <td className="py-3 px-4 font-semibold text-ink">{student.full_name}</td>
                           <td className="py-3 px-4 tabular-nums">{student.school_id}</td>
-                          <td className="py-3 px-4 tabular-nums text-ink-subtle">{`student_${student.school_id.replace(/[^a-zA-Z0-9]/g, '')}@${selectedClass.class_code}.HreFSpeak.com`.toLowerCase()}</td>
-                          <td className="py-3 px-4 text-center">
-                            {student.requires_password_change ? (
-                              <span className="px-2 py-0.5 bg-warning-tint text-warning border border-warning/30 rounded-[4px] text-xs font-semibold">New</span>
-                            ) : (
-                              <span className="px-2 py-0.5 bg-success-tint text-success border border-success/30 rounded-[4px] text-xs font-semibold">Ready</span>
-                            )}
-                          </td>
                           <td className="py-3 px-4 text-center">
                             <div className="flex justify-center space-x-2">
                               <button

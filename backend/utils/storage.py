@@ -16,6 +16,8 @@ import os
 
 import httpx
 
+from utils import supa
+
 BUCKET = os.getenv("RECORDINGS_BUCKET", "recordings")
 ENABLED = os.getenv("KEEP_RECORDINGS", "true").lower() == "true"
 TIMEOUT = float(os.getenv("RECORDINGS_TIMEOUT_SECONDS", "20"))
@@ -59,7 +61,7 @@ def _headers(extra=None):
 def _client():
     force_ipv4 = os.getenv("FORCE_IPV4", "true").lower() == "true"
     transport = httpx.HTTPTransport(local_address="0.0.0.0", retries=1) if force_ipv4 else None
-    return httpx.Client(timeout=TIMEOUT, transport=transport)
+    return httpx.Client(timeout=TIMEOUT, transport=transport, event_hooks=supa.schema_hooks())
 
 
 def _folder(user_id, slot):

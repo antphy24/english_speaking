@@ -36,6 +36,7 @@ export function App() {
             <Routes>
               {/* Student login is the default landing page */}
               <Route path="/student/login" element={<StudentLogin />} />
+              <Route path="/login" element={<StudentLogin />} />
               
               {/* Student practice environment */}
               <Route path="/practice" element={<PracticeArea />} />

@@ -41,7 +41,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from utils import ai
+from utils import ai, supa
 
 r = ai.redis_conn
 
@@ -105,7 +105,7 @@ def _client(timeout=30):
                 local_address="0.0.0.0", retries=2,
                 limits=httpx.Limits(max_connections=40, max_keepalive_connections=20, keepalive_expiry=60),
             ) if force_ipv4 else None
-            client = _SharedClient(timeout=timeout, transport=transport,
+            client = _SharedClient(timeout=timeout, transport=transport, event_hooks=supa.schema_hooks(),
                                    limits=httpx.Limits(max_connections=40, max_keepalive_connections=20,
                                                        keepalive_expiry=60))
             _shared_clients[timeout] = client

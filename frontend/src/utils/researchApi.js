@@ -1,6 +1,7 @@
-// Research Test mode API. Teachers, students and scorers each have their own
-// login session, so every call says which Supabase client's token to send.
+// Research Test mode API. Teachers, students and scorers share one HreF login session;
+// every call still names the client whose token to send.
 import { parseError } from './api';
+import { studentHeaders } from './me';
 
 export const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 export const SCORER_DOMAIN = 'scorers.hrefspeak.com';
@@ -22,7 +23,7 @@ export async function researchRequest(authClient, path, { method = 'GET', body, 
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      const headers = { Authorization: `Bearer ${await token(authClient)}` };
+      const headers = { ...studentHeaders(), Authorization: `Bearer ${await token(authClient)}` };
       let payload = body;
       if (body && !(body instanceof FormData)) {
         headers['Content-Type'] = 'application/json';
