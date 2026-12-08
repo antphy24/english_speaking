@@ -441,13 +441,22 @@ def with_retries(step, what, tries=5):
 def copy_files(cfg):
     oldapi = Api(cfg["OLD_SUPABASE_URL"], cfg["OLD_SERVICE_ROLE_KEY"])
     newapi = Api(cfg["NEW_SUPABASE_URL"], cfg["NEW_SERVICE_ROLE_KEY"])
+    # The file lists come from each database's storage.objects table: the storage list API walks folder by
+    # folder and can stall on a busy project.
+    with db_connect(cfg["OLD_DATABASE_URL"]) as old, db_connect(cfg["NEW_DATABASE_URL"]) as new:
+        def listing(conn, bucket):
+            return [(name, mime or "application/octet-stream") for name, mime in conn.execute(
+                "select name, metadata->>'mimetype' from storage.objects where bucket_id = %s order by name",
+                (bucket,)).fetchall()]
+        old_buckets = {r[0] for r in old.execute("select id from storage.buckets").fetchall()}
+        lists = {ob: (listing(old, ob) if ob in old_buckets else None, {p for p, _ in listing(new, nb)})
+                 for ob, nb in BUCKETS.items()}
     for ob, nb in BUCKETS.items():
-        files = oldapi.list_objects(ob)
+        files, have = lists[ob]
         if files is None:
             say(f"  {ob}: not in the old project, skipped")
             continue
-        newapi.ensure_bucket(nb)
-        have = {p for p, _ in (newapi.list_objects(nb) or [])}
+        with_retries(lambda: newapi.ensure_bucket(nb), nb)
         todo = [(p, m) for p, m in files if p not in have]
         say(f"  {ob} -> {nb}: {len(files)} files, {len(todo)} to copy")
         for i, (path, mime) in enumerate(todo, 1):
