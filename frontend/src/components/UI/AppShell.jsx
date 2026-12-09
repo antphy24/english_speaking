@@ -98,7 +98,7 @@ export function AppShell({
           {onSignOut && signOutButton('border border-line')}
         </div>
         {navItems.length > 0 && (
-          <nav aria-label={navTitle} ref={setRowRef} className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3">
+          <nav aria-label={navTitle} ref={setRowRef} className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
             {navItems.map(({ key, label, shortLabel, icon: Icon }) => {
               const active = key === activeKey;
               return (
@@ -108,14 +108,15 @@ export function AppShell({
                   data-nav={key}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSelect?.(key)}
-                  className={`shrink-0 inline-flex items-center gap-2 h-10 px-3.5 rounded-full border text-sm whitespace-nowrap transition-colors ${
+                  className={`relative shrink-0 inline-flex items-center gap-2 h-10 px-3 rounded-[10px] text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     active
-                      ? 'bg-surface border-brand text-ink font-semibold'
-                      : 'bg-surface border-line text-ink-muted font-medium'
+                      ? 'bg-surface-muted text-ink font-semibold'
+                      : 'text-ink-muted font-medium hover:text-ink'
                   }`}
                 >
                   {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
                   {shortLabel || label}
+                  {active && <span aria-hidden="true" className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand" />}
                 </button>
               );
             })}

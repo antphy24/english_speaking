@@ -55,9 +55,9 @@ export function SubmissionProgress({ progress, transcriptLabel = 'What you said'
 
   return (
     <div className="space-y-4" aria-live="polite">
-      <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7">
+      <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-full bg-brand-tint text-brand flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center shrink-0">
             <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
@@ -74,7 +74,7 @@ export function SubmissionProgress({ progress, transcriptLabel = 'What you said'
               <li
                 key={label}
                 className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm ${
-                  active ? 'bg-brand-tint text-brand-ink font-semibold' : done ? 'text-success' : 'text-ink-subtle'
+                  active ? 'bg-surface-muted text-ink font-semibold' : done ? 'text-success' : 'text-ink-subtle'
                 }`}
               >
                 <span
@@ -113,7 +113,7 @@ export function SubmissionProgress({ progress, transcriptLabel = 'What you said'
       </div>
 
       {progress?.transcript && (
-        <div className="bg-surface border border-line rounded-2xl p-5">
+        <div className="bg-surface border border-line rounded-xl p-5">
           <span className="block text-[13px] font-semibold text-ink-muted mb-1.5">{transcriptLabel}</span>
           <p className="text-[15px] text-ink leading-relaxed">“{progress.transcript}”</p>
         </div>

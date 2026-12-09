@@ -41,7 +41,7 @@ const BTN =
 
 export function TextSizeControl({ canShrink, canGrow, shrink, grow, className = '' }) {
   return (
-    <div role="group" aria-label="Text size" className={`inline-flex items-stretch border border-line-strong rounded-lg overflow-hidden bg-surface shrink-0 ${className}`}>
+    <div role="group" aria-label="Text size" className={`inline-flex items-stretch border border-line-strong rounded-[10px] overflow-hidden bg-surface shrink-0 ${className}`}>
       <button type="button" onClick={shrink} disabled={!canShrink} aria-label="Smaller text" title="Smaller text" className={BTN}>
         <span className="text-[13px] font-bold" aria-hidden="true">A-</span>
       </button>

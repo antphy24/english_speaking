@@ -10,8 +10,8 @@ import TestEditor from './TestEditor';
 import CapacityPanel from './CapacityPanel';
 import AttemptViewer from './AttemptViewer';
 
-const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-2 focus:ring-brand/30';
-const btn = 'inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-surface border border-line-strong text-sm font-semibold text-ink hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed';
+const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-1 focus:ring-brand';
+const btn = 'inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-[10px] bg-surface border border-line-strong text-sm font-semibold text-ink hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed';
 
 // ------------------------------------------------------------------------------------------------
 // Data kept between visits to the tab, so coming back shows the last data at once and only
@@ -50,7 +50,7 @@ function writeLastStudy(id) {
 const STATUS = {
   not_started: ['Not started', 'bg-surface-muted text-ink-muted'],
   declined: ['Did not consent', 'bg-danger-tint text-danger'],
-  in_progress: ['Taking test', 'bg-brand-tint text-brand-ink'],
+  in_progress: ['Taking test', 'bg-info-tint text-info'],
   submitted: ['Waiting for AI', 'bg-warning-tint text-warning'],
   scoring: ['AI scoring', 'bg-warning-tint text-warning'],
   scored: ['Scored', 'bg-success-tint text-success'],
@@ -88,7 +88,7 @@ function StudentPicker({ cls, students, selected, onSave, onClose }) {
           </label>
           {!all && (
             <div className="pl-5 pt-1 space-y-1">
-              <div className="flex gap-3 text-xs text-brand-ink pb-1">
+              <div className="flex gap-3 text-xs text-ink-muted pb-1">
                 <button onClick={() => setIds(new Set(students.map((s) => s.id)))}>Select all</button>
                 <button onClick={() => setIds(new Set())}>Clear</button>
               </div>
@@ -103,7 +103,7 @@ function StudentPicker({ cls, students, selected, onSave, onClose }) {
         <div className="p-4 border-t border-line flex justify-end gap-2">
           <button onClick={onClose} className={btn}>Cancel</button>
           <button onClick={() => onSave(all ? null : [...ids])}
-                  className="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold">Save</button>
+                  className="px-4 py-2 rounded-[10px] bg-brand text-white text-xs font-bold">Save</button>
         </div>
       </div>
     </div>
@@ -201,7 +201,7 @@ function ProgressPanel({ test, detail, setError, setSuccess }) {
 
   return (
     <div className="space-y-5">
-      <div className="bg-surface border border-line rounded-2xl p-4">
+      <div className="bg-surface border border-line rounded-xl p-4">
         <h4 className="text-sm font-bold text-ink mb-1">Classes</h4>
         <p className="text-xs text-ink-muted mb-3">Assign the test to a class, choose who may take it today, then open it. Students only see it while it is open.</p>
         <div className="space-y-2">
@@ -222,7 +222,7 @@ function ProgressPanel({ test, detail, setError, setSuccess }) {
                     <>
                       <button className={btn} onClick={() => setPicker(c)} disabled={busy === c.id}><Users className="w-3.5 h-3.5" />Students</button>
                       <button onClick={() => saveAssignment(c.id, { is_open: !a.is_open })} disabled={busy === c.id}
-                              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border ${a.is_open ? 'bg-success-tint border-success/30 text-success' : 'bg-surface-muted border-line text-ink-muted'}`}>
+                              className={`flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-bold border ${a.is_open ? 'bg-success-tint border-success/30 text-success' : 'bg-surface-muted border-line text-ink-muted'}`}>
                         {a.is_open ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                         {a.is_open ? 'Open - tap to close' : 'Closed - tap to open'}
                       </button>
@@ -240,7 +240,7 @@ function ProgressPanel({ test, detail, setError, setSuccess }) {
         </div>
       </div>
 
-      <div className="bg-surface border border-line rounded-2xl p-4">
+      <div className="bg-surface border border-line rounded-xl p-4">
         <div className="flex items-center justify-between mb-3 gap-2">
           <div>
             <h4 className="text-sm font-bold text-ink">Progress</h4>
@@ -274,19 +274,19 @@ function ProgressPanel({ test, detail, setError, setSuccess }) {
                       <td className="pr-2" title={a?.ai_error || ''}><Chip status={a?.status || 'not_started'} /></td>
                       <td className="pr-2 text-ink-muted">{a ? `${a.answers}/${progress.items}${a.answers && a.transcribed < a.answers ? ` · ${a.transcribed} transcribed` : ''}` : '-'}</td>
                       {ASPECTS.map((x) => <td key={x} className="pr-1 text-center">{sc?.[x] ?? ''}</td>)}
-                      <td className="pr-2 text-center font-bold text-brand-ink">{sc?.nilai ?? ''}</td>
+                      <td className="pr-2 text-center font-bold text-ink">{sc?.nilai ?? ''}</td>
                       <td className="pr-2 text-center">{a?.human_scores || ''}</td>
                       <td className="py-1">
                         {a && !['in_progress', 'declined'].includes(a.status) && (
                           <div className="flex gap-1 justify-end">
-                            <button title="Listen" onClick={() => openViewer(a.id)} className="p-1.5 rounded-lg bg-surface-muted border border-line hover:text-ink"><Eye className="w-3.5 h-3.5" /></button>
-                            <button title="Score again" onClick={() => action(a, 'rescore')} className="p-1.5 rounded-lg bg-surface-muted border border-line hover:text-ink"><RefreshCw className="w-3.5 h-3.5" /></button>
-                            <button title="Reset attempt" onClick={() => action(a, 'reset')} className="p-1.5 rounded-lg bg-surface-muted border border-line hover:text-danger"><RotateCcw className="w-3.5 h-3.5" /></button>
+                            <button title="Listen" onClick={() => openViewer(a.id)} className="p-1.5 rounded-[10px] bg-surface-muted border border-line hover:text-ink"><Eye className="w-3.5 h-3.5" /></button>
+                            <button title="Score again" onClick={() => action(a, 'rescore')} className="p-1.5 rounded-[10px] bg-surface-muted border border-line hover:text-ink"><RefreshCw className="w-3.5 h-3.5" /></button>
+                            <button title="Reset attempt" onClick={() => action(a, 'reset')} className="p-1.5 rounded-[10px] bg-surface-muted border border-line hover:text-danger"><RotateCcw className="w-3.5 h-3.5" /></button>
                           </div>
                         )}
                         {a && ['in_progress', 'declined'].includes(a.status) && (
                           <div className="flex justify-end">
-                            <button title="Reset attempt" onClick={() => action(a, 'reset')} className="p-1.5 rounded-lg bg-surface-muted border border-line hover:text-danger"><RotateCcw className="w-3.5 h-3.5" /></button>
+                            <button title="Reset attempt" onClick={() => action(a, 'reset')} className="p-1.5 rounded-[10px] bg-surface-muted border border-line hover:text-danger"><RotateCcw className="w-3.5 h-3.5" /></button>
                           </div>
                         )}
                       </td>
@@ -361,20 +361,20 @@ function ScorersPanel({ detail, reload, setError, setSuccess }) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-surface border border-line rounded-2xl p-4 text-xs text-ink-muted space-y-2">
+      <div className="bg-surface border border-line rounded-xl p-4 text-xs text-ink-muted space-y-2">
         <p>Human scorers listen to the recordings and score them with the same rubric. They see anonymous codes in a random order, never student names, and the AI score only after saving their own. Their scores are compared with the AI in the export.</p>
         <div className="flex items-center gap-2">
           <span className="text-ink-muted">Scorer login page:</span>
-          <code className="text-brand-ink truncate">{loginUrl}</code>
+          <code className="text-ink truncate">{loginUrl}</code>
           <button className="p-1.5 text-ink-muted hover:text-ink" title="Copy" onClick={() => { navigator.clipboard?.writeText(loginUrl); setSuccess('Link copied.'); }}><Copy className="w-3.5 h-3.5" /></button>
         </div>
       </div>
 
-      <form onSubmit={add} className="bg-surface border border-line rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+      <form onSubmit={add} className="bg-surface border border-line rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
         <label className="text-xs text-ink-muted space-y-1"><span>Name</span><input className={input} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} required /></label>
         <label className="text-xs text-ink-muted space-y-1"><span>Username</span><input className={input} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="e.g. bu_fatma" required /></label>
         <label className="text-xs text-ink-muted space-y-1"><span>Password</span><input className={input} type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} minLength={6} required /></label>
-        <button disabled={busy} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand text-white text-xs font-bold disabled:opacity-50">
+        <button disabled={busy} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] bg-brand text-white text-xs font-bold disabled:opacity-50">
           <Plus className="w-3.5 h-3.5" />{busy ? 'Creating...' : 'Add scorer'}
         </button>
       </form>
@@ -514,15 +514,15 @@ export function ResearchTab({ setActionError, setActionSuccess }) {
   if (!studyId) {
     return (
       <div className="space-y-5">
-        <div className="bg-surface border border-line rounded-2xl p-4 text-xs text-ink-muted space-y-1">
-          <p className="font-bold text-ink text-sm flex items-center gap-2"><FlaskConical className="w-4 h-4 text-brand-ink" />Research Test mode</p>
+        <div className="bg-surface border border-line rounded-xl p-4 text-xs text-ink-muted space-y-1">
+          <p className="font-bold text-ink text-sm flex items-center gap-2"><FlaskConical className="w-4 h-4 text-ink-muted" />Research Test mode</p>
           <p>A study has a pretest and a posttest. Students answer each question in a separate recording, see no scores, and the AI (Gemini, listening to the audio) scores Brown's rubric: 5 aspects × 1-5, Nilai = Total ÷ 25 × 100.</p>
         </div>
 
         {!studies && <p className="text-sm text-ink-muted">Loading studies...</p>}
         {(studies || []).map((s) => (
           <button key={s.id} onClick={() => { setSection('progress'); setStudyId(s.id); }}
-                  className="w-full text-left bg-surface border border-line hover:border-brand/30 rounded-2xl p-4 transition">
+                  className="w-full text-left bg-surface border border-line hover:border-line-strong rounded-xl p-4 transition">
             <div className="text-sm font-bold text-ink">{s.title}</div>
             <div className="text-xs text-ink-subtle mt-0.5">Unit {s.unit}</div>
             <div className="flex flex-wrap gap-3 mt-2">
@@ -536,14 +536,14 @@ export function ResearchTab({ setActionError, setActionSuccess }) {
         ))}
         {studies && studies.length === 0 && <p className="text-xs text-ink-subtle">No studies yet.</p>}
 
-        <form onSubmit={create} className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+        <form onSubmit={create} className="bg-surface border border-line rounded-xl p-4 space-y-3">
           <h4 className="text-sm font-bold text-ink">New study</h4>
           <textarea className={input} rows={2} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} required />
           <div className="flex gap-2 items-center">
             <select className={`${input} w-28`} value={newUnit} onChange={(e) => setNewUnit(e.target.value)}>
               <option value="SMA">SMA</option><option value="SMP">SMP</option>
             </select>
-            <button disabled={busy === 'create'} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold disabled:opacity-50">
+            <button disabled={busy === 'create'} className="flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-brand text-white text-xs font-bold disabled:opacity-50">
               <Plus className="w-3.5 h-3.5" />{busy === 'create' ? 'Creating...' : 'Create study'}
             </button>
           </div>
@@ -587,17 +587,17 @@ export function ResearchTab({ setActionError, setActionSuccess }) {
       <div className="flex flex-wrap gap-1.5">
         {SECTIONS.map(({ key, label, icon: Icon }) => (
           <button key={key} onClick={() => setSection(key)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border ${section === key ? 'bg-brand-tint border-brand/30 text-ink' : 'border-line text-ink-muted'}`}>
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-bold border ${section === key ? 'bg-selection border-ink text-ink' : 'border-line text-ink-muted hover:text-ink'}`}>
             <Icon className="w-3.5 h-3.5" />{label}
           </button>
         ))}
       </div>
 
       {(section === 'progress' || section === 'tests' || section === 'capacity') && (
-        <div className="inline-flex bg-surface border border-line rounded-xl p-1">
+        <div className="inline-flex bg-surface-muted border border-line rounded-[10px] p-1">
           {detail.tests.map((t) => (
             <button key={t.id} onClick={() => setTestKind(t.kind)}
-                    className={`px-4 py-1.5 rounded-lg text-xs font-bold ${testKind === t.kind ? 'bg-brand text-white' : 'text-ink-muted'}`}>
+                    className={`px-4 py-1.5 rounded-md text-xs font-bold ${testKind === t.kind ? 'bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink'}`}>
               {t.kind === 'pre' ? 'Pretest' : 'Posttest'}
             </button>
           ))}

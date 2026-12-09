@@ -32,11 +32,18 @@
     --c-danger-tint: 254 237 235;
     --c-info: 23 92 211;
     --c-info-tint: 239 248 255;
-    --c-selection: 253 241 234;
+    --c-selection: 238 240 245;
     --c-wordmark-app: 217 84 30;
+    /* Chart series: the app orange first, then neutral steps (no second accent colour). */
+    --c-viz-1: 194 70 26;
+    --c-viz-2: 242 162 124;
+    --c-viz-3: 61 67 84;
+    --c-viz-4: 139 146 166;
+    --c-viz-5: 200 204 216;
 
     --radius-control: 10px;
-    --radius-card: 16px;
+    --radius-card: 12px;
+    --radius-dialog: 16px;
     --motion-fast: 150ms;
     --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -64,8 +71,22 @@
     --c-danger-tint: 59 26 26;
     --c-info: 132 190 255;
     --c-info-tint: 24 45 76;
-    --c-selection: 58 35 24;
+    --c-selection: 34 39 53;
     --c-wordmark-app: 244 162 126;
+    --c-viz-1: 236 122 72;
+    --c-viz-2: 247 194 166;
+    --c-viz-3: 231 233 239;
+    --c-viz-4: 154 161 180;
+    --c-viz-5: 90 97 118;
+  }
+}
+
+/* Keyboard focus: a 2px ring in the app colour on everything that can take focus.
+   Components that draw their own ring (focus-visible:ring-2 ring-brand) keep it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-brand));
+    outline-offset: 2px;
   }
 }
 

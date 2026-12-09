@@ -136,7 +136,7 @@ export function AdminDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/teacher/dashboard" className="hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-sm font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
+            <Link to="/teacher/dashboard" className="hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[10px] text-sm font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
               <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Teacher dashboard
             </Link>
             <span className="hidden md:inline text-sm font-medium text-ink-muted px-2">{me?.name}</span>
@@ -154,7 +154,7 @@ export function AdminDashboard() {
           <StatTile label="Admins" value={admins} icon={Shield} />
         </div>
 
-        <section className="bg-surface border border-line rounded-2xl p-5 sm:p-6 space-y-4">
+        <section className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4">
           <div>
             <h2 className="text-lg font-bold">Add a teacher</h2>
             <p className="text-sm text-ink-muted">By NIK. Someone already on HreF keeps their password; someone new to HreF needs a name and starts with their NIK as the password.</p>
@@ -178,7 +178,7 @@ export function AdminDashboard() {
 
         <section className="space-y-4">
           <h2 className="text-lg font-bold">Teachers</h2>
-          <div className="bg-surface border border-line rounded-2xl overflow-x-auto shadow-card">
+          <div className="bg-surface border border-line rounded-xl overflow-x-auto shadow-card">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-muted text-ink-muted text-[13px] border-b border-line">
                 <tr>

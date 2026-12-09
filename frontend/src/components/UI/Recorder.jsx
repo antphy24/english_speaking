@@ -60,7 +60,7 @@ export function RecorderBar({
 }) {
   return (
     <div
-      className={`${sticky ? 'sticky bottom-0 z-20 shadow-[0_-6px_16px_rgb(16_24_40/0.08)]' : ''} flex items-center gap-4 md:gap-5 px-5 md:px-7 pt-3.5 pb-safe md:py-4 bg-surface border-t border-line rounded-b-2xl ${className}`}
+      className={`${sticky ? 'sticky bottom-0 z-20 shadow-[0_-6px_16px_rgb(16_24_40/0.08)]' : ''} flex items-center gap-4 md:gap-5 px-5 md:px-7 pt-3.5 pb-safe md:py-4 bg-surface border-t border-line rounded-b-xl ${className}`}
     >
       <RecordButton
         isRecording={isRecording}

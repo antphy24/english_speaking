@@ -251,9 +251,9 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
 
   if (step === 'setup') {
     return (
-      <section className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 max-w-2xl animate-fadeIn">
+      <section className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 max-w-2xl animate-fadeIn">
         <div className="flex items-center gap-3">
-          <span className="w-11 h-11 rounded-full bg-brand-tint text-brand-ink flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" aria-hidden="true" />
           </span>
           <div>
@@ -283,11 +283,11 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
                   type="button"
                   onClick={() => setRole(value)}
                   aria-pressed={role === value}
-                  className={`min-h-[56px] px-4 py-2.5 rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                    role === value ? 'bg-brand-tint border-brand ring-1 ring-inset ring-brand' : 'bg-surface border-line-strong hover:bg-surface-muted'
+                  className={`min-h-[56px] px-4 py-2.5 rounded-[10px] border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    role === value ? 'bg-selection border-ink ring-1 ring-inset ring-ink' : 'bg-surface border-line-strong hover:bg-surface-muted'
                   }`}
                 >
-                  <span className={`block text-[15px] font-semibold ${role === value ? 'text-brand-ink' : 'text-ink'}`}>{label}</span>
+                  <span className={`block text-[15px] font-semibold text-ink`}>{label}</span>
                   <span className="block text-[13px] text-ink-subtle">{sub}</span>
                 </button>
               ))}
@@ -310,7 +310,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
         </PinnedBar>
 
         <aside className="lg:col-span-1">
-          <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-5 lg:sticky lg:top-6">
+          <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-5 lg:sticky lg:top-6">
             <div className="hidden lg:block">
               <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-muted">
                 <Clock className="w-4 h-4" aria-hidden="true" /> Preparation time left
@@ -324,7 +324,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
           </div>
         </aside>
 
-        <section className="lg:col-span-2 bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 flex flex-col gap-3">
+        <section className="lg:col-span-2 bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-ink-subtle" aria-hidden="true" />
             <h2 className="text-base font-bold text-ink">Notes</h2>
@@ -356,7 +356,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
         </PinnedBar>
 
         <aside className="lg:col-span-1 space-y-4">
-          <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-5 lg:sticky lg:top-6">
+          <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-5 lg:sticky lg:top-6">
             <div className="hidden lg:flex flex-col items-center text-center gap-3">
               <span className="text-[13px] font-semibold text-ink-muted">Speech time {describeDuration(SPEECH_SECONDS)}</span>
               <div className={`text-[44px] font-bold tabular-nums leading-none ${isRecording ? 'text-danger' : 'text-ink'}`}>{formatTime(timer)}</div>
@@ -372,7 +372,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
             {motionCard}
           </div>
 
-          <div className="bg-surface border border-line rounded-2xl p-5">
+          <div className="bg-surface border border-line rounded-xl p-5">
             <h3 className="text-sm font-semibold text-ink">How you are scored</h3>
             <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
               <li><strong className="text-ink">Matter (40%)</strong> - logic, structure, depth</li>
@@ -382,7 +382,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
           </div>
         </aside>
 
-        <section className="lg:col-span-2 bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 flex flex-col gap-3">
+        <section className="lg:col-span-2 bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-ink-subtle" aria-hidden="true" />
@@ -437,10 +437,10 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
     const band = scoreBand(resultData.finalScore);
     return (
       <div className="space-y-5 animate-fadeIn">
-        <section className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7">
+        <section className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className="text-[13px] font-semibold text-brand-ink">Debate result</span>
+              <span className="text-[13px] font-semibold text-ink-muted">Debate result</span>
               <h2 className="text-lg md:text-xl font-bold text-ink leading-snug">{motion}</h2>
               <div className="mt-2">{roleBadge}</div>
             </div>
@@ -459,7 +459,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
           </div>
 
           <div className="mt-5 grid gap-4 md:grid-cols-12">
-            <div className="md:col-span-5 flex items-center gap-5 p-4 md:p-5 border border-line rounded-2xl">
+            <div className="md:col-span-5 flex items-center gap-5 p-4 md:p-5 border border-line rounded-xl">
               <ScoreRing value={resultData.finalScore} size={104} label="Overall score" />
               <div>
                 <div className="text-[13px] font-semibold text-ink-muted">Overall score</div>
@@ -469,7 +469,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
             </div>
             <div className="md:col-span-7 grid grid-cols-3 gap-3">
               {parts.map((p) => (
-                <div key={p.key} className="p-4 border border-line rounded-2xl">
+                <div key={p.key} className="p-4 border border-line rounded-xl">
                   <div className="text-[13px] font-semibold text-ink-muted">{p.key}</div>
                   <div className="text-[28px] font-bold text-ink tabular-nums leading-tight">
                     {p.score}<span className="text-base font-medium text-ink-subtle">/10</span>
@@ -488,17 +488,17 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
           )}
         </section>
 
-        <section className="flex gap-3 p-5 md:p-6 rounded-2xl bg-brand-tint">
-          <Lightbulb className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" aria-hidden="true" />
+        <section className="flex gap-3 p-5 md:p-6 rounded-xl bg-surface-muted">
+          <Lightbulb className="w-5 h-5 text-ink-muted shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h3 className="text-[15px] font-semibold text-brand-ink">Adjudicator's overall feedback</h3>
+            <h3 className="text-[15px] font-semibold text-ink">Adjudicator's overall feedback</h3>
             <p className="text-[15px] text-ink leading-relaxed mt-1 whitespace-pre-wrap">{resultData.overall_feedback}</p>
           </div>
         </section>
 
         <div className="grid gap-4 md:grid-cols-3">
           {parts.map((p) => (
-            <section key={p.key} className="bg-surface border border-line rounded-2xl p-5">
+            <section key={p.key} className="bg-surface border border-line rounded-xl p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="text-base font-bold text-ink">{p.key}</h3>
                 <span className="text-sm font-semibold text-ink-muted tabular-nums">{p.score}/10</span>
@@ -508,7 +508,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
           ))}
         </div>
 
-        <section className="bg-surface border border-line rounded-2xl p-5 md:p-6">
+        <section className="bg-surface border border-line rounded-xl p-5 md:p-6">
           <h3 className="text-[15px] font-semibold text-ink">What the AI heard</h3>
           <p className="mt-2 text-[15px] text-ink leading-relaxed bg-surface-muted rounded-xl p-4 whitespace-pre-wrap">
             {resultData.transcript}

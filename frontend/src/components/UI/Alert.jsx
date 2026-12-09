@@ -2,7 +2,7 @@ import React from 'react';
 import { Info, CheckCircle2, AlertTriangle, AlertCircle, X } from 'lucide-react';
 
 const TONES = {
-  info: { box: 'bg-brand-tint text-ink', icon: 'text-brand-ink', Icon: Info },
+  info: { box: 'bg-info-tint text-ink', icon: 'text-info', Icon: Info },
   success: { box: 'bg-success-tint text-ink', icon: 'text-success', Icon: CheckCircle2 },
   warning: { box: 'bg-warning-tint text-ink', icon: 'text-warning', Icon: AlertTriangle },
   error: { box: 'bg-danger-tint text-ink', icon: 'text-danger', Icon: AlertCircle },
@@ -32,7 +32,7 @@ export function Alert({ tone = 'info', title, children, onClose, action, classNa
           type="button"
           onClick={onClose}
           aria-label="Dismiss"
-          className="-m-1.5 p-1.5 rounded-lg text-ink-subtle hover:text-ink hover:bg-black/5 dark:hover:bg-white/5"
+          className="-m-1.5 p-1.5 rounded-[10px] text-ink-subtle hover:text-ink hover:bg-black/5 dark:hover:bg-white/5"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

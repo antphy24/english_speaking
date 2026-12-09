@@ -43,7 +43,8 @@ export default {
         },
         // Accent is neutral; use brand tokens for HreFSpeak identity and actions.
         accent: token('surface-muted'),
-        selection: token('selection'),
+        selection: token('selection'),  // neutral selected surface (never the brand)
+        viz: { 1: token('viz-1'), 2: token('viz-2'), 3: token('viz-3'), 4: token('viz-4'), 5: token('viz-5') },
         info: { DEFAULT: token('info'), tint: token('info-tint') },
         success: { DEFAULT: token('success'), tint: token('success-tint') },
         warning: { DEFAULT: token('warning'), tint: token('warning-tint') },
@@ -56,7 +57,7 @@ export default {
       boxShadow: {
         card: '0 1px 2px rgb(16 24 40 / 0.04)',
         pop: '0 12px 32px rgb(16 24 40 / 0.14)',
-        mic: '0 6px 16px rgb(52 70 212 / 0.25)',
+        mic: '0 2px 6px rgb(16 24 40 / 0.16)',
       },
       keyframes: {
         'mic-ring': {

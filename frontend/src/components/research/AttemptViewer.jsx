@@ -8,11 +8,11 @@ import { Textarea } from '../UI/Field';
 function ScoreTable({ title, scores, feedback }) {
   if (!scores) return null;
   return (
-    <div className="bg-surface border border-line rounded-2xl p-4 md:p-5">
+    <div className="bg-surface border border-line rounded-xl p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h4 className="text-sm font-semibold text-ink">{title}</h4>
         <span className="text-[13px] text-ink-muted">
-          Total <b className="text-ink">{scores.total}</b>/25 · Nilai <b className="text-brand-ink">{scores.nilai}</b>
+          Total <b className="text-ink">{scores.total}</b>/25 · Nilai <b className="text-ink">{scores.nilai}</b>
         </span>
       </div>
       <div className="grid grid-cols-5 gap-2">
@@ -96,7 +96,7 @@ export default function AttemptViewer({ detail, mode = 'teacher', title, onClose
            onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 mb-5 sticky top-0 -mx-4 md:-mx-6 px-4 md:px-6 py-3 bg-surface border-b border-line z-10">
           <div className="min-w-0">
-            <div className="text-[13px] font-semibold text-brand-ink">
+            <div className="text-[13px] font-semibold text-ink-muted">
               {mode === 'scorer' ? 'Blind scoring' : 'Speaking test recording'}
             </div>
             <h3 className="text-lg font-bold text-ink truncate">{title || detail.anon_code}</h3>
@@ -128,9 +128,9 @@ export default function AttemptViewer({ detail, mode = 'teacher', title, onClose
 
         <div className="space-y-3">
           {detail.items.map((it, idx) => (
-            <div key={it.id} className="bg-surface border border-line rounded-2xl p-4 md:p-5">
+            <div key={it.id} className="bg-surface border border-line rounded-xl p-4 md:p-5">
               {(idx === 0 || detail.items[idx - 1].part_title !== it.part_title) && (
-                <div className="text-[13px] font-semibold text-brand-ink mb-2">{it.part_title}</div>
+                <div className="text-[13px] font-semibold text-ink-muted mb-2">{it.part_title}</div>
               )}
               {it.image_url && (idx === 0 || detail.items[idx - 1].image_url !== it.image_url) && (
                 <img src={it.image_url} alt="Test picture" className="w-full max-h-72 object-contain rounded-xl mb-3 bg-surface-muted" />
@@ -156,7 +156,7 @@ export default function AttemptViewer({ detail, mode = 'teacher', title, onClose
         </div>
 
         {mode === 'scorer' && (
-          <div className="mt-6 bg-surface border-2 border-brand/40 rounded-2xl p-4 md:p-5 space-y-5">
+          <div className="mt-6 bg-surface border border-line rounded-xl p-4 md:p-5 space-y-5">
             <div>
               <h4 className="text-base font-bold text-ink">Your score</h4>
               <p className="text-sm text-ink-muted">Score the whole test (all answers together). Tap a level; the descriptor is shown below it.</p>
@@ -168,8 +168,8 @@ export default function AttemptViewer({ detail, mode = 'teacher', title, onClose
                   {[1, 2, 3, 4, 5].map((lvl) => (
                     <button key={lvl} type="button" title={levels[a]?.[lvl]}
                             onClick={() => setForm((f) => ({ ...f, [a]: lvl }))}
-                            className={`min-h-[44px] rounded-xl border text-base font-bold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                              form[a] === lvl ? 'bg-brand border-brand text-white' : 'bg-surface border-line-strong text-ink-muted hover:border-brand'}`}
+                            className={`min-h-[44px] rounded-[10px] border text-base font-bold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                              form[a] === lvl ? 'bg-selection border-ink ring-1 ring-inset ring-ink text-ink' : 'bg-surface border-line-strong text-ink-muted hover:border-ink-subtle'}`}
                             aria-pressed={form[a] === lvl}>
                       {lvl}
                     </button>

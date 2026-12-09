@@ -4,20 +4,20 @@ import { Loader2 } from 'lucide-react';
 const VARIANTS = {
   primary: 'bg-brand text-white hover:bg-brand-hover',
   secondary: 'bg-surface text-ink border border-line-strong hover:bg-surface-muted',
-  ghost: 'bg-transparent text-brand-ink hover:bg-brand-tint',
+  ghost: 'bg-transparent text-ink hover:bg-surface-muted',
   subtle: 'bg-transparent text-ink-muted hover:bg-surface-muted hover:text-ink',
   danger: 'bg-danger-solid text-white hover:brightness-95',
   'danger-outline': 'bg-surface text-danger border border-line-strong hover:bg-danger-tint',
 };
 
 const SIZES = {
-  sm: 'min-h-[36px] px-3 text-sm gap-1.5 rounded-lg',
+  sm: 'min-h-[36px] px-3 text-sm gap-1.5 rounded-[10px]',
   md: 'min-h-[44px] px-4 text-sm gap-2 rounded-[10px]',
   lg: 'min-h-[48px] px-5 text-base gap-2 rounded-[10px]',
 };
 
 const ICON_ONLY = {
-  sm: 'w-9 h-9 rounded-lg',
+  sm: 'w-9 h-9 rounded-[10px]',
   md: 'w-11 h-11 rounded-[10px]',
   lg: 'w-12 h-12 rounded-[10px]',
 };

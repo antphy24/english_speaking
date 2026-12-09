@@ -77,7 +77,7 @@ export function ClassesTab({
       {/* Wide left column: create a class, then the selected class (details + bulk enrol) */}
       <div className="lg:col-span-8 space-y-6">
         {/* Create Class */}
-        <div className="bg-surface border border-line p-6 rounded-2xl border border-line space-y-4">
+        <div className="bg-surface border border-line p-6 rounded-xl border border-line space-y-4">
           <h3 className="font-bold text-base text-ink">Create a class</h3>
           <form onSubmit={handleCreateClass} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
@@ -88,7 +88,7 @@ export function ClassesTab({
                 value={newClassName}
                 onChange={e => setNewClassName(e.target.value)}
                 placeholder="e.g. Grade 10 English A"
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm font-medium"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm font-medium"
               />
             </div>
             <div>
@@ -99,7 +99,7 @@ export function ClassesTab({
                 value={newClassCode}
                 onChange={e => setNewClassCode(e.target.value)}
                 placeholder="e.g. G10ENGA"
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm font-medium"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm font-medium"
               />
             </div>
             <div>
@@ -108,7 +108,7 @@ export function ClassesTab({
                 required
                 value={newGradeLevel}
                 onChange={e => setNewGradeLevel(e.target.value)}
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm font-medium"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm font-medium"
               >
                 <option value="General">General</option>
                 <option value="Grade 10">Grade 10</option>
@@ -127,17 +127,17 @@ export function ClassesTab({
         </div>
 
         {selectedClass ? (
-          <div className="bg-surface border border-line p-6 rounded-2xl border border-line space-y-6">
+          <div className="bg-surface border border-line p-6 rounded-xl border border-line space-y-6">
             <div className="border-b border-line pb-4 flex justify-between items-start">
               <div>
-                <span className="text-xs text-brand-ink font-bold">Enroll Students In</span>
+                <span className="text-xs text-ink font-bold">Enroll Students In</span>
                 {editingClass ? (
                   <div className="mt-2 space-y-2">
                     <input 
                       type="text" 
                       value={editClassName} 
                       onChange={e => setEditClassName(e.target.value)} 
-                      className="w-full px-3 py-1.5 bg-surface border border-line-strong rounded-lg text-ink text-sm focus:border-brand outline-none" 
+                      className="w-full px-3 py-1.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" 
                       placeholder="Class Name"
                     />
                     <div className="flex space-x-2">
@@ -145,13 +145,13 @@ export function ClassesTab({
                         type="text" 
                         value={editClassCode} 
                         onChange={e => setEditClassCode(e.target.value)} 
-                        className="w-1/2 px-3 py-1.5 bg-surface border border-line-strong rounded-lg text-ink text-sm focus:border-brand outline-none" 
+                        className="w-1/2 px-3 py-1.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" 
                         placeholder="Class Code"
                       />
                       <select 
                         value={editGradeLevel} 
                         onChange={e => setEditGradeLevel(e.target.value)} 
-                        className="w-1/2 px-3 py-1.5 bg-surface border border-line-strong rounded-lg text-ink text-sm focus:border-brand outline-none"
+                        className="w-1/2 px-3 py-1.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none"
                       >
                         <option value="General">General</option>
                         <option value="Grade 10">Grade 10</option>
@@ -160,15 +160,15 @@ export function ClassesTab({
                       </select>
                     </div>
                     <div className="flex space-x-2 mt-2">
-                      <button onClick={saveEditClass} className="p-1.5 bg-success-tint hover:brightness-95 text-success rounded-lg"><Check size={16} /></button>
-                      <button onClick={() => setEditingClass(false)} className="p-1.5 bg-surface-muted hover:bg-line text-ink-muted rounded-lg"><X size={16} /></button>
+                      <button onClick={saveEditClass} className="p-1.5 bg-success-tint hover:brightness-95 text-success rounded-[10px]"><Check size={16} /></button>
+                      <button onClick={() => setEditingClass(false)} className="p-1.5 bg-surface-muted hover:bg-line text-ink-muted rounded-[10px]"><X size={16} /></button>
                     </div>
                   </div>
                 ) : (
                   <>
                     <h3 className="text-xl font-bold text-ink mt-0.5">{selectedClass.class_name}</h3>
                     <p className="text-xs text-ink-subtle mt-1 tabular-nums">
-                      Class Code: <span className="text-brand-ink font-bold bg-surface border border-line px-2 py-0.5 rounded text-xs">{selectedClass.class_code}</span> | Grade: <span className="text-brand-ink font-bold bg-surface border border-line px-2 py-0.5 rounded text-xs">{selectedClass.grade_level || 'General'}</span>
+                      Class Code: <span className="text-ink font-bold bg-surface border border-line px-2 py-0.5 rounded text-xs">{selectedClass.class_code}</span> | Grade: <span className="text-ink font-bold bg-surface border border-line px-2 py-0.5 rounded text-xs">{selectedClass.grade_level || 'General'}</span>
                     </p>
                   </>
                 )}
@@ -176,10 +176,10 @@ export function ClassesTab({
               
               {!editingClass && (
                 <div className="flex space-x-2">
-                  <button onClick={startEditClass} className="p-2 bg-surface-muted hover:bg-line text-ink-muted rounded-lg transition" title="Edit Class">
+                  <button onClick={startEditClass} className="p-2 bg-surface-muted hover:bg-line text-ink-muted rounded-[10px] transition" title="Edit Class">
                     <Edit2 size={16} />
                   </button>
-                  <button onClick={() => handleDeleteClass(selectedClass.id, selectedClass.class_name)} className="p-2 bg-danger-tint hover:bg-danger-tint text-danger rounded-lg transition" title="Delete Class">
+                  <button onClick={() => handleDeleteClass(selectedClass.id, selectedClass.class_name)} className="p-2 bg-danger-tint hover:bg-danger-tint text-danger rounded-[10px] transition" title="Delete Class">
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -201,7 +201,7 @@ export function ClassesTab({
                   value={bulkStudentsText}
                   onChange={e => setBulkStudentsText(e.target.value)}
                   placeholder={"John Doe,SD-10492\nJane Smith,SD-10519\nMichael Johnson,SD-10928"}
-                  className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm tabular-nums leading-relaxed"
+                  className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm tabular-nums leading-relaxed"
                 />
                 <p className="text-xs text-ink-subtle italic">
                   Enter one student per line. They log in with their NIS and their HreF password. Someone new to HreF starts with their NIS as the password.
@@ -237,7 +237,7 @@ export function ClassesTab({
 
           </div>
         ) : (
-          <div className="bg-surface border border-line p-10 rounded-2xl border border-line text-center text-ink-subtle">
+          <div className="bg-surface border border-line p-10 rounded-xl border border-line text-center text-ink-subtle">
             Select a class from the list, or create a new one above, to enrol students.
           </div>
         )}
@@ -246,7 +246,7 @@ export function ClassesTab({
       {/* Narrow right column: the class list (first on phones, so a class can be picked) */}
       <div className="lg:col-span-4 order-first lg:order-none lg:sticky lg:top-6">
         {/* Classes list */}
-        <div className="bg-surface border border-line p-6 rounded-2xl border border-line space-y-4">
+        <div className="bg-surface border border-line p-6 rounded-xl border border-line space-y-4">
           <h3 className="font-bold text-base text-ink">My classes ({classesList.length})</h3>
           {classesList.length === 0 ? (
             <p className="text-ink-subtle text-xs italic py-6">No classes created yet.</p>
@@ -263,14 +263,14 @@ export function ClassesTab({
                   }}
                   className={`w-full p-4 rounded-xl border text-left flex justify-between items-center transition ${
                     selectedClass?.id === item.id
-                      ? 'bg-brand-tint border-brand text-ink shadow-sm'
-                      : 'bg-surface-muted border-line hover:bg-surface-muted text-ink-muted hover:text-ink'
+                      ? 'bg-selection border-ink ring-1 ring-inset ring-ink text-ink'
+                      : 'bg-surface border-line hover:border-line-strong text-ink-muted hover:text-ink'
                   }`}
                 >
                   <div>
                     <span className="font-bold text-sm block">{item.class_name}</span>
                     <span className="text-xs opacity-80 block tabular-nums mt-0.5">
-                      Code: <strong className="text-brand-ink font-bold ">{item.class_code}</strong> | Grade: <strong className="text-brand-ink font-bold">{item.grade_level || 'General'}</strong>
+                      Code: <strong className="text-ink font-bold ">{item.class_code}</strong> | Grade: <strong className="text-ink font-bold">{item.grade_level || 'General'}</strong>
                     </span>
                   </div>
                   <div className="flex items-center space-x-1">
@@ -290,7 +290,7 @@ export function ClassesTab({
 
       {/* Enrolled students: full width under the class panels */}
       {selectedClass && (
-            <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-4">
+            <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-4">
               <h3 className="font-bold text-base text-ink flex flex-wrap items-center gap-2">
                 Students in {selectedClass.class_name} ({classStudents.length})
               </h3>
@@ -315,21 +315,21 @@ export function ClassesTab({
                             <div className="flex justify-center space-x-2">
                               <button
                                 onClick={() => startEditStudent(student)}
-                                className="p-1.5 bg-surface-muted hover:bg-line border border-line rounded-lg text-ink-muted transition cursor-pointer"
+                                className="p-1.5 bg-surface-muted hover:bg-line border border-line rounded-[10px] text-ink-muted transition cursor-pointer"
                                 title={`Edit ${student.full_name}`}
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleResetStudentPassword(student.id, student.school_id, student.full_name, selectedClass.id)}
-                                className="p-1.5 bg-warning-tint hover:bg-warning-tint border border-warning/30 hover:border-warning/30 rounded-lg text-warning transition cursor-pointer"
+                                className="p-1.5 bg-warning-tint hover:bg-warning-tint border border-warning/30 hover:border-warning/30 rounded-[10px] text-warning transition cursor-pointer"
                                 title={`Reset Password for ${student.full_name}`}
                               >
                                 <Key className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 onClick={() => handleUnenrollStudent(student.id, student.full_name, selectedClass.id)}
-                                className="p-1.5 bg-danger-tint hover:bg-danger-tint border border-danger/30 hover:border-danger/30 rounded-lg text-danger hover:text-danger transition cursor-pointer"
+                                className="p-1.5 bg-danger-tint hover:bg-danger-tint border border-danger/30 hover:border-danger/30 rounded-[10px] text-danger hover:text-danger transition cursor-pointer"
                                 title={`Remove ${student.full_name}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -362,7 +362,7 @@ export function ClassesTab({
                   type="text" 
                   value={editStudentName} 
                   onChange={e => setEditStudentName(e.target.value)} 
-                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all" 
+                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all" 
                   placeholder="Full Name"
                 />
               </div>
@@ -372,7 +372,7 @@ export function ClassesTab({
                   type="text" 
                   value={editSchoolId} 
                   onChange={e => setEditSchoolId(e.target.value)} 
-                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm tabular-nums focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all" 
+                  className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink text-sm tabular-nums focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all" 
                   placeholder="School ID"
                 />
               </div>
@@ -380,13 +380,13 @@ export function ClassesTab({
             <div className="p-6 border-t border-line bg-surface flex justify-end space-x-3">
               <button 
                 onClick={() => setEditingStudentId(null)}
-                className="px-5 py-2.5 rounded-xl text-sm font-bold text-ink-muted hover:text-ink bg-surface-muted hover:bg-line transition"
+                className="px-5 py-2.5 rounded-[10px] text-sm font-bold text-ink-muted hover:text-ink bg-surface-muted hover:bg-line transition"
               >
                 Cancel
               </button>
               <button 
                 onClick={() => saveEditStudent(editingStudentId)}
-                className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-hover shadow-md transition flex items-center space-x-2"
+                className="px-5 py-2.5 rounded-[10px] text-sm font-bold text-white bg-brand hover:bg-brand-hover shadow-md transition flex items-center space-x-2"
               >
                 <Check size={16} />
                 <span>Save Changes</span>

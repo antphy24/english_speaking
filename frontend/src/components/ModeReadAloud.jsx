@@ -305,15 +305,15 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
                     type="button"
                     onClick={() => setSelectedParagraph(p)}
                     aria-pressed={active}
-                    className={`shrink-0 md:w-full text-left px-4 py-3.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    className={`shrink-0 md:w-full text-left px-4 py-3.5 rounded-[10px] border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       paragraphsList.length > 1 ? 'w-[72%]' : 'w-full'
                     } ${
                       active
-                        ? 'bg-brand-tint border-brand ring-1 ring-inset ring-brand'
+                        ? 'bg-selection border-ink ring-1 ring-inset ring-ink'
                         : 'bg-surface border-line hover:border-line-strong'
                     }`}
                   >
-                    <span className={`block text-[15px] font-semibold line-clamp-2 ${active ? 'text-brand-ink' : 'text-ink'}`}>{p.title}</span>
+                    <span className={`block text-[15px] font-semibold line-clamp-2 text-ink`}>{p.title}</span>
                     <span className="block text-[13px] text-ink-subtle mt-1">{words} words</span>
                   </button>
                 );
@@ -322,11 +322,11 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
           </section>
 
           {/* Reading card */}
-          <section className="flex-1 min-w-0 bg-surface border border-line rounded-2xl shadow-card">
+          <section className="flex-1 min-w-0 bg-surface border border-line rounded-xl shadow-card">
             <div className="p-5 md:p-7 space-y-4 md:space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-brand-ink">Read this aloud</span>
+                  <span className="block text-[13px] font-semibold text-ink-muted">Read this aloud</span>
                   <h2 className="text-lg font-bold text-ink leading-snug">{selectedParagraph.title}</h2>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -351,7 +351,7 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
 
             {/* Recorder: always pinned to the bottom of the screen (phones and laptops), so the
                 mic stays in reach while the student reads from the first sentence */}
-            <div className="sticky bottom-0 z-20 flex items-center gap-4 md:gap-5 px-5 md:px-7 pt-3.5 pb-safe md:py-4 bg-surface border-t border-line rounded-b-2xl shadow-[0_-6px_16px_rgb(16_24_40/0.08)]">
+            <div className="sticky bottom-0 z-20 flex items-center gap-4 md:gap-5 px-5 md:px-7 pt-3.5 pb-safe md:py-4 bg-surface border-t border-line rounded-b-xl shadow-[0_-6px_16px_rgb(16_24_40/0.08)]">
               <button
                 onPointerDown={handlePointerDown}
                 onPointerUp={handlePointerUp}
@@ -410,7 +410,7 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
               <Button icon={ArrowRight} onClick={goToNextParagraph}>Next paragraph</Button>
             )}
           />
-          <div className="bg-surface border border-line rounded-2xl p-5 md:px-7">
+          <div className="bg-surface border border-line rounded-xl p-5 md:px-7">
             <span className="block text-[13px] font-semibold text-ink-muted mb-1.5">What the AI heard</span>
             <p className="text-[15px] text-ink leading-relaxed">“{transcript}”</p>
           </div>
@@ -419,7 +419,7 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
 
       {/* Error state */}
       {status === 'error' && (
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-6 md:p-8 flex flex-col items-center text-center gap-4">
+        <div className="bg-surface border border-line rounded-xl shadow-card p-6 md:p-8 flex flex-col items-center text-center gap-4">
           <div className="w-12 h-12 rounded-full bg-danger-tint text-danger flex items-center justify-center">
             {submission.progress?.retryable ? <AlertCircle className="w-6 h-6" aria-hidden="true" /> : <MicOff className="w-6 h-6" aria-hidden="true" />}
           </div>

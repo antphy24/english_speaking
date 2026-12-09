@@ -70,11 +70,11 @@ export function TimerSettings({ selectedClass, handleUpdateClass }) {
         aria-expanded={open}
       >
         <div className="flex items-start gap-3 min-w-0">
-          <Clock className="w-4 h-4 text-brand-ink mt-0.5 shrink-0" />
+          <Clock className="w-4 h-4 text-ink-muted mt-0.5 shrink-0" />
           <div className="min-w-0">
             <div className="text-sm font-bold text-ink">
               Debate timers
-              <span className={`ml-2 text-xs font-semibold px-1.5 py-0.5 rounded ${isDefault ? 'bg-surface-muted text-ink-muted' : 'bg-brand-tint text-brand-ink'}`}>
+              <span className={`ml-2 text-xs font-semibold px-1.5 py-0.5 rounded ${isDefault ? 'bg-surface-muted text-ink-muted' : 'bg-info-tint text-info'}`}>
                 {isDefault ? 'Default' : 'Custom'}
               </span>
             </div>
@@ -101,7 +101,7 @@ export function TimerSettings({ selectedClass, handleUpdateClass }) {
                   const raw = (parseInt(v.m, 10) || 0) * 60 + (parseInt(v.s, 10) || 0);
                   const adjusted = raw !== secs;
                   return (
-                    <div key={id} className="bg-surface border border-line rounded-lg p-3">
+                    <div key={id} className="bg-surface border border-line rounded-[10px] p-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-ink">{f.label}</div>
@@ -113,7 +113,7 @@ export function TimerSettings({ selectedClass, handleUpdateClass }) {
                             aria-label={`${MODE_TITLES[mode]} ${f.label} minutes`}
                             value={v.m}
                             onChange={(e) => setPart(id, 'm', e.target.value)}
-                            className="w-11 px-1.5 py-1.5 bg-surface border border-line-strong rounded-md text-ink text-sm text-center focus:border-brand outline-none"
+                            className="w-11 px-1.5 py-1.5 bg-surface border border-line-strong rounded-md text-ink text-sm text-center focus:border-brand focus:ring-1 focus:ring-brand outline-none"
                           />
                           <span className="text-ink-subtle">:</span>
                           <input
@@ -122,7 +122,7 @@ export function TimerSettings({ selectedClass, handleUpdateClass }) {
                             value={v.s}
                             onChange={(e) => setPart(id, 's', e.target.value)}
                             onBlur={() => setValues((prev) => ({ ...prev, [id]: split(toSeconds(mode, f)) }))}
-                            className="w-11 px-1.5 py-1.5 bg-surface border border-line-strong rounded-md text-ink text-sm text-center focus:border-brand outline-none"
+                            className="w-11 px-1.5 py-1.5 bg-surface border border-line-strong rounded-md text-ink text-sm text-center focus:border-brand focus:ring-1 focus:ring-brand outline-none"
                           />
                         </div>
                       </div>
@@ -144,7 +144,7 @@ export function TimerSettings({ selectedClass, handleUpdateClass }) {
                 type="button"
                 disabled={saving}
                 onClick={() => save(null)}
-                className="flex items-center gap-1.5 px-3 py-2 bg-surface-muted hover:bg-line text-ink-muted rounded-lg text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 bg-surface-muted hover:bg-line text-ink-muted rounded-[10px] text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Back to defaults</span>
@@ -154,7 +154,7 @@ export function TimerSettings({ selectedClass, handleUpdateClass }) {
               type="button"
               disabled={saving}
               onClick={() => save(build())}
-              className="flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-lg text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-[10px] text-xs font-bold transition disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'Saving…' : 'Save timers'}</span>

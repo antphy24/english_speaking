@@ -15,49 +15,49 @@ export function OverviewTab({ classesList, allStudents, allAssessments, activity
     <div className="space-y-8">
       {/* Stats cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-2xl border border-line flex justify-between items-center gap-2">
+        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-xl border border-line flex justify-between items-center gap-2">
           <div>
             <span className="block text-xs md:text-xs font-semibold text-ink-subtle ">Active Classes</span>
             <span className="text-2xl md:text-3xl font-extrabold text-ink mt-1 block">{classesList.length}</span>
           </div>
-          <div className="hidden sm:block p-3 bg-brand-tint text-brand-ink border border-brand/30 rounded-2xl">
+          <div className="hidden sm:block p-3 bg-surface-muted text-ink-muted rounded-xl">
             <Users className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-2xl border border-line flex justify-between items-center gap-2">
+        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-xl border border-line flex justify-between items-center gap-2">
           <div>
             <span className="block text-xs md:text-xs font-semibold text-ink-subtle ">Enrolled Students</span>
             <span className="text-2xl md:text-3xl font-extrabold text-ink mt-1 block">{allStudents.length}</span>
           </div>
-          <div className="hidden sm:block p-3 bg-brand-tint text-brand-ink border border-brand/30 rounded-2xl">
+          <div className="hidden sm:block p-3 bg-surface-muted text-ink-muted rounded-xl">
             <Users className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-2xl border border-line flex justify-between items-center gap-2">
+        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-xl border border-line flex justify-between items-center gap-2">
           <div>
             <span className="block text-xs md:text-xs font-semibold text-ink-subtle ">Total Assessments</span>
             <span className="text-2xl md:text-3xl font-extrabold text-ink mt-1 block">{allAssessments.length.toLocaleString()}{assessmentsCapped ? '+' : ''}</span>
           </div>
-          <div className="hidden sm:block p-3 bg-brand-tint text-brand-ink border border-brand/30 rounded-2xl">
+          <div className="hidden sm:block p-3 bg-surface-muted text-ink-muted rounded-xl">
             <BookOpen className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-2xl border border-line flex justify-between items-center gap-2">
+        <div className="bg-surface border border-line p-3.5 md:p-6 rounded-xl border border-line flex justify-between items-center gap-2">
           <div>
             <span className="block text-xs md:text-xs font-semibold text-ink-subtle ">Practice Time</span>
             <span className="text-2xl md:text-3xl font-extrabold text-ink mt-1 block">{formatDuration(totalPracticeTime)}</span>
           </div>
-          <div className="hidden sm:block p-3 bg-warning-tint text-warning border border-warning/30 rounded-2xl">
+          <div className="hidden sm:block p-3 bg-warning-tint text-warning border border-warning/30 rounded-xl">
             <Clock className="w-6 h-6" />
           </div>
         </div>
       </div>
 
       {/* Score Chart list / Activity */}
-      <div className="bg-surface border border-line p-4 md:p-6 rounded-2xl border border-line space-y-4">
+      <div className="bg-surface border border-line p-4 md:p-6 rounded-xl border border-line space-y-4">
         <h3 className="font-bold text-base text-ink">Recent Student Activity</h3>
         {allAssessments.length === 0 ? (
           <p className="text-ink-subtle text-xs py-10 text-center">No assessments taken yet. Share the class codes to get started!</p>

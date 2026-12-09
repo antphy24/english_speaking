@@ -109,7 +109,7 @@ export function Leaderboard({ student }) {
   };
 
   const getRankBadge = (index) => {
-    const top = ['bg-warning-tint text-warning', 'bg-surface-muted text-ink', 'bg-[rgb(180_83_9/0.12)] text-warning'];
+    const top = ['bg-warning-tint text-warning', 'bg-surface-muted text-ink', 'bg-surface-muted text-ink-muted'];
     return (
       <span
         title={index < 3 ? `${['1st', '2nd', '3rd'][index]} place` : undefined}
@@ -196,13 +196,14 @@ export function Leaderboard({ student }) {
         Scores are shared with your class, <strong className="text-ink">{student?.class?.class_name || 'Classroom'}</strong>.
       </p>
 
-      <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-card">
+      <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-card">
         <div className="px-3 md:px-6 py-3 md:py-4 bg-surface-muted border-b border-line flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-          <div className="flex space-x-2 bg-surface p-1 rounded-xl border border-line self-stretch sm:self-start">
+          <div role="group" aria-label="Show" className="flex gap-1 bg-surface-muted p-1 rounded-[10px] border border-line self-stretch sm:self-start">
             <button
               onClick={() => setActiveSource('global')}
-              className={`flex flex-1 sm:flex-none items-center justify-center space-x-1.5 px-3 md:px-4 min-h-[40px] rounded-lg text-sm font-semibold transition whitespace-nowrap ${
-                activeSource === 'global' ? 'bg-brand text-white' : 'text-ink-muted hover:text-ink'
+              aria-pressed={activeSource === 'global'}
+              className={`flex flex-1 sm:flex-none items-center justify-center space-x-1.5 px-3 md:px-4 min-h-[40px] rounded-md text-sm font-semibold transition whitespace-nowrap ${
+                activeSource === 'global' ? 'bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink'
               }`}
             >
               <Award className="w-3.5 h-3.5" />
@@ -210,8 +211,9 @@ export function Leaderboard({ student }) {
             </button>
             <button
               onClick={() => setActiveSource('local')}
-              className={`flex flex-1 sm:flex-none items-center justify-center space-x-1.5 px-3 md:px-4 min-h-[40px] rounded-lg text-sm font-semibold transition whitespace-nowrap ${
-                activeSource === 'local' ? 'bg-brand text-white' : 'text-ink-muted hover:text-ink'
+              aria-pressed={activeSource === 'local'}
+              className={`flex flex-1 sm:flex-none items-center justify-center space-x-1.5 px-3 md:px-4 min-h-[40px] rounded-md text-sm font-semibold transition whitespace-nowrap ${
+                activeSource === 'local' ? 'bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink'
               }`}
             >
               <User className="w-3.5 h-3.5" />
@@ -244,7 +246,7 @@ export function Leaderboard({ student }) {
                         onClick={() => setActiveModeTab(mode)}
                         className={`flex items-center gap-1.5 py-3 px-3 text-sm font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap ${
                           activeModeTab === mode
-                            ? 'border-brand text-brand-ink'
+                            ? 'border-brand text-ink'
                             : 'border-transparent text-ink-muted hover:text-ink'
                         }`}
                       >
@@ -262,7 +264,7 @@ export function Leaderboard({ student }) {
                       id="leaderboard-material"
                       value={activeMaterialFilter}
                       onChange={(e) => setActiveMaterialFilter(e.target.value)}
-                      className="bg-surface border border-line-strong text-ink text-sm rounded-lg px-2.5 min-h-[40px] focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 flex-1 min-w-0 sm:flex-none sm:w-72"
+                      className="bg-surface border border-line-strong text-ink text-sm rounded-[10px] px-2.5 min-h-[40px] focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand flex-1 min-w-0 sm:flex-none sm:w-72"
                     >
                       <option value="all">All materials</option>
                       {uniqueMaterials.map(mat => (
@@ -332,14 +334,14 @@ export function Leaderboard({ student }) {
                       <button
                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                         disabled={currentPage === 1}
-                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-lg bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
+                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-[10px] bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
                       >
                         Previous
                       </button>
                       <button
                         onClick={() => setCurrentPage(p => p + 1)}
                         disabled={currentPage * itemsPerPage >= getSortedRankings(activeModeTab).length}
-                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-lg bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
+                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-[10px] bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
                       >
                         Next
                       </button>
@@ -413,14 +415,14 @@ export function Leaderboard({ student }) {
                       <button
                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                         disabled={currentPage === 1}
-                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-lg bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
+                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-[10px] bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
                       >
                         Previous
                       </button>
                       <button
                         onClick={() => setCurrentPage(p => p + 1)}
                         disabled={currentPage * itemsPerPage >= localHistory.length}
-                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-lg bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
+                        className="min-h-[40px] px-3.5 text-sm font-semibold rounded-[10px] bg-surface border border-line-strong text-ink disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-muted"
                       >
                         Next
                       </button>
