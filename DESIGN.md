@@ -57,8 +57,19 @@ For screen-level work, manually check light and dark themes and the relevant spe
 
 - The shared `AppShell` adds a compact `HreF Institute Portal` icon link beside the existing HreFSpeak logo in both the phone top bar and desktop sidebar.
 - The link returns to `https://href.institute`. HreFSpeak signs in with the shared HreF login (href-school, schema `speak`) and has its own card in the Portal app grid for people with HreFSpeak access.
-- Preserve the Plus Jakarta Sans identity, blue theme tokens, existing theme toggle, swipeable mobile navigation, safe-area refinements, and current sign-out behavior.
+- Preserve the Plus Jakarta Sans identity, orange brand tokens, existing theme toggle, swipeable mobile navigation, safe-area refinements, and current sign-out behavior.
 - Do not move or resize recording controls, alter microphone/touch interactions, or change speech, scoring, routing, or backend behavior.
+
+## Family rules as applied in HreFSpeak
+
+- Corners: `rounded-[10px]` for controls, `rounded-xl` (12px) for cards and panels, `rounded-2xl` (16px) only for
+  dialogs and the login card. Segments inside a segmented control use `rounded-md`.
+- Focus: a global 2px `:focus-visible` outline in the brand colour (`index.css`); fields use `focus:border-brand
+  focus:ring-1 focus:ring-brand` (2px in all). No pale rings.
+- Selection is neutral: `bg-selection border-ink` (+ `ring-1 ring-inset ring-ink` on cards). Orange never marks a
+  selected item, a status or a score band. Info messages use the `info` tokens.
+- Tabs are underlined (2px brand line, text in ink); toggles are neutral segmented controls. No filled orange tabs.
+- Charts use `--c-viz-1..5`: the app orange first, then neutral steps, each with a dark-mode value.
 
 ## HreF family (shared by every app)
 

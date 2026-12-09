@@ -37,7 +37,7 @@ export function ScoresTab({
   return (
     <div className="space-y-6">
       {/* Search & Filters */}
-      <div className="bg-surface border border-line p-6 rounded-2xl border border-line flex flex-col md:flex-row justify-between gap-4">
+      <div className="bg-surface border border-line p-6 rounded-xl border border-line flex flex-col md:flex-row justify-between gap-4">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-3.5 text-ink-subtle" />
@@ -46,7 +46,7 @@ export function ScoresTab({
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search student name or School ID..."
-            className="w-full pl-9 pr-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 transition-all text-sm font-medium"
+            className="w-full pl-9 pr-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm font-medium"
           />
         </div>
 
@@ -58,7 +58,7 @@ export function ScoresTab({
             <select
               value={selectedClassFilter}
               onChange={e => setSelectedClassFilter(e.target.value)}
-              className="px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand transition-all"
+              className="px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all"
             >
               <option value="all">All classes</option>
               {classesList.map(c => (
@@ -73,7 +73,7 @@ export function ScoresTab({
             <select
               value={selectedModeFilter}
               onChange={e => setSelectedModeFilter(e.target.value)}
-              className="px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand transition-all"
+              className="px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all"
             >
               <option value="all">All modes</option>
               {MODE_ORDER.map((m) => <option key={m} value={m}>{MODE_LABELS[m]}</option>)}
@@ -86,7 +86,7 @@ export function ScoresTab({
             <select
               value={selectedMaterialFilter}
               onChange={e => setSelectedMaterialFilter(e.target.value)}
-              className="px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand transition-all max-w-[200px] truncate"
+              className="px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all max-w-[200px] truncate"
             >
               <option value="all">All materials</option>
               {uniqueMaterials.map((mat, i) => (
@@ -100,7 +100,7 @@ export function ScoresTab({
             onClick={() => handleDownloadExcel('detailed')}
             disabled={exporting}
             title="Download all matching records as an Excel file, with a per-student summary sheet"
-            className="flex items-center space-x-1 px-4 py-2 bg-success hover:brightness-95 disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-lg active:scale-95 transition cursor-pointer"
+            className="flex items-center space-x-1 px-4 py-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-bold rounded-[10px] transition cursor-pointer"
           >
             {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileSpreadsheet className="w-3.5 h-3.5" />}
             <span>{exporting ? 'Preparing...' : 'Export Excel'}</span>
@@ -115,14 +115,14 @@ export function ScoresTab({
                 max={100}
                 value={passMark}
                 onChange={e => setPassMark(e.target.value)}
-                className="w-12 px-1.5 py-1 bg-surface border border-line-strong rounded-md text-ink text-sm text-center focus:outline-none focus:border-brand"
+                className="w-12 px-1.5 py-1 bg-surface border border-line-strong rounded-md text-ink text-sm text-center focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
               />
             </label>
             <button
               onClick={() => handleDownloadExcel('matrix')}
               disabled={exporting}
               title="Excel with one row per student and one column per material (highest score), colour-coded by the pass mark"
-              className="flex items-center space-x-1 px-3 py-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
+              className="flex items-center space-x-1 px-3 py-2 bg-surface hover:bg-surface-muted border-l border-line disabled:opacity-60 text-ink text-xs font-bold transition cursor-pointer"
             >
               <Grid3x3 className="w-3.5 h-3.5" />
               <span>Score Matrix</span>
@@ -131,7 +131,7 @@ export function ScoresTab({
           <button
             onClick={handleDownloadCSV}
             title="Quick CSV of the records shown on screen"
-            className="flex items-center space-x-1 px-3 py-2 bg-surface-muted hover:bg-line text-ink-muted text-xs font-semibold rounded-xl transition cursor-pointer"
+            className="flex items-center space-x-1 px-3 py-2 bg-surface-muted hover:bg-line text-ink-muted text-xs font-semibold rounded-[10px] transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>CSV</span>
@@ -150,7 +150,7 @@ export function ScoresTab({
       )}
 
       {/* Score table */}
-      <div className="bg-surface border border-line rounded-2xl border border-line overflow-hidden flex flex-col">
+      <div className="bg-surface border border-line rounded-xl border border-line overflow-hidden flex flex-col">
         {filtered.length === 0 ? (
           <div className="py-20 text-center text-ink-subtle text-xs italic">
             No assessment records match filters.
@@ -176,7 +176,7 @@ export function ScoresTab({
                       <button
                         onClick={() => onReview?.(record)}
                         title="Open the transcript and full feedback. The recording can be played for each student's latest attempt per mode."
-                        className="flex items-center space-x-1 px-2.5 py-1.5 bg-brand-tint hover:bg-brand-hover border border-brand/30 text-brand-ink hover:text-ink rounded-lg text-xs font-semibold transition cursor-pointer"
+                        className="flex items-center space-x-1 px-2.5 py-1.5 bg-brand-tint hover:bg-brand-hover border border-brand/30 text-ink-muted hover:text-ink rounded-[10px] text-xs font-semibold transition cursor-pointer"
                       >
                         <Headphones className="w-3.5 h-3.5" />
                         <span>Review</span>
@@ -209,14 +209,14 @@ export function ScoresTab({
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1 text-xs font-medium rounded-md bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
+                className="px-3 py-1 text-xs font-medium rounded-[10px] bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
               >
                 Previous
               </button>
               <button
                 onClick={() => setCurrentPage(p => p + 1)}
                 disabled={currentPage * itemsPerPage >= filtered.length}
-                className="px-3 py-1 text-xs font-medium rounded-md bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
+                className="px-3 py-1 text-xs font-medium rounded-[10px] bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
               >
                 Next
               </button>

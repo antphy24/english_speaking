@@ -4,7 +4,7 @@ import { LogIn } from 'lucide-react';
 import { Button } from '../UI/Button';
 import { Field, Input } from '../UI/Field';
 import { Alert } from '../UI/Alert';
-import { Logo } from '../UI/Logo';
+import { Logo, InstituteLine } from '../UI/Logo';
 import { supabaseScorer } from '../../utils/supabaseClient';
 import { scorerEmail } from '../../utils/researchApi';
 
@@ -42,15 +42,12 @@ export default function ScorerLogin() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col items-center px-4 py-10 sm:py-16">
-      <div className="w-full max-w-[400px]">
-        <div className="flex flex-col items-center text-center gap-4 mb-7">
-          <Logo size="lg" markOnly />
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight">Scorer sign-in</h1>
-            <p className="text-[15px] text-ink-muted">Use the username and password your teacher gave you.</p>
-          </div>
+      <div className="w-full max-w-[420px] flex-1 flex flex-col">
+        <div className="flex justify-center mb-7">
+          <Logo size="lg" />
         </div>
-        <form onSubmit={submit} className="bg-surface border border-line rounded-2xl shadow-card p-5 sm:p-6 flex flex-col gap-5">
+        <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
+          <h1 className="text-[22px] font-bold tracking-tight">Scorer log in</h1>
           {error && <Alert tone="error">{error}</Alert>}
           <Field label="Username">
             <Input value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoComplete="username" required />
@@ -59,10 +56,12 @@ export default function ScorerLogin() {
             <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" required />
           </Field>
           <Button type="submit" size="lg" fullWidth icon={LogIn} loading={loading}>
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? 'Logging in...' : 'Log in'}
           </Button>
+          <p className="text-sm text-ink-muted text-center">Use the username and password your teacher gave you.</p>
         </form>
       </div>
+      <InstituteLine className="pt-6" />
     </div>
   );
 }

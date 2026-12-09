@@ -31,7 +31,7 @@ export function SpeakableWords({ words, tone = 'amber', className = '' }) {
           onClick={() => play(w, idx)}
           title={canSpeak ? `Hear "${w}"` : undefined}
           aria-label={`Hear the pronunciation of ${w}`}
-          className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-sm font-semibold transition ${canSpeak ? 'cursor-pointer' : 'cursor-default'} ${TONES[tone] || TONES.amber} ${playing === idx ? 'ring-2 ring-current' : ''}`}
+          className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[10px] text-sm font-semibold transition ${canSpeak ? 'cursor-pointer' : 'cursor-default'} ${TONES[tone] || TONES.amber} ${playing === idx ? 'ring-2 ring-current' : ''}`}
         >
           {canSpeak && <Volume2 className={`w-3.5 h-3.5 shrink-0 ${playing === idx ? 'opacity-100' : 'opacity-70'}`} aria-hidden="true" />}
           <span>{w}</span>

@@ -20,9 +20,9 @@ import Spinner from './UI/Spinner';
  * area: "student" | "teacher" | "admin" only changes the wording and where an admin lands.
  */
 const WORDING = {
-  student: { title: 'Log in', lead: 'Practise speaking English and get feedback on every attempt.' },
-  teacher: { title: 'Teacher log in', lead: "Manage classes, materials and your students' results." },
-  admin: { title: 'Admin log in', lead: 'Manage who teaches in HreFSpeak.' },
+  student: { title: 'Log in' },
+  teacher: { title: 'Teacher log in' },
+  admin: { title: 'Admin log in' },
 };
 
 export function SignIn({ area = 'student' }) {
@@ -136,7 +136,7 @@ export function SignIn({ area = 'student' }) {
     return shell(
       <>
         <div className="flex flex-col items-center text-center gap-3 mb-7">
-          <div className="w-12 h-12 rounded-full bg-brand-tint text-brand-ink flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center">
             <Key className="w-6 h-6" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Set a new password</h1>
@@ -166,7 +166,7 @@ export function SignIn({ area = 'student' }) {
     return shell(
       <>
         <div className="flex flex-col items-center text-center gap-3 mb-7">
-          <div className="w-12 h-12 rounded-full bg-brand-tint text-brand-ink flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center">
             <Users className="w-6 h-6" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Choose your class</h1>
@@ -178,7 +178,7 @@ export function SignIn({ area = 'student' }) {
               key={s.id}
               type="button"
               onClick={() => { chooseStudent(s.id); navigate('/practice'); }}
-              className="flex items-center justify-between gap-3 min-h-[52px] px-4 rounded-xl text-left hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="flex items-center justify-between gap-3 min-h-[52px] px-4 rounded-[10px] text-left hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <span className="font-semibold">{s.class?.class_name || 'Class'}</span>
               <span className="text-sm text-ink-subtle">{s.class?.grade_level && s.class.grade_level !== 'General' ? s.class.grade_level : ''}</span>
@@ -211,17 +211,14 @@ export function SignIn({ area = 'student' }) {
   const words = WORDING[area] || WORDING.student;
   return shell(
     <>
-      <div className="flex flex-col items-center text-center gap-4 mb-7">
+      <div className="flex justify-center mb-7">
         <Logo size="lg" />
-        <div className="space-y-1.5">
-          <h1 className="text-[26px] font-bold tracking-tight">{words.title}</h1>
-          <p className="text-[15px] text-ink-muted">{words.lead}</p>
-        </div>
       </div>
 
       <form onSubmit={handleLogin} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
+        <h1 className="text-[22px] font-bold tracking-tight">{words.title}</h1>
         {error && <Alert tone="error">{error}</Alert>}
-        <Field label="NIS or NIK" htmlFor="login-id" hint="Students: your NIS. Teachers: your NIK.">
+        <Field label="NIS or NIK" htmlFor="login-id">
           <Input
             id="login-id"
             type="text"
@@ -233,18 +230,17 @@ export function SignIn({ area = 'student' }) {
             autoCapitalize="none"
           />
         </Field>
-        <Field label="Password" hint="The same password as in your other HreF apps. The first time, it is your NIS or NIK.">
+        <Field label="Password">
           <Input type="password" required autoComplete="current-password" value={password}
                  onChange={(e) => setPassword(e.target.value)} />
         </Field>
         <Button type="submit" size="lg" fullWidth loading={busy} icon={LogIn}>
           {busy ? 'Logging in...' : 'Log in'}
         </Button>
+        <p className="text-sm text-ink-muted text-center">
+          Same password as your other HreF apps (the first time: your NIS or NIK). Forgot it? Ask your teacher.
+        </p>
       </form>
-
-      <p className="mt-auto pt-10 text-center text-sm text-ink-muted">
-        Forgot your password? Ask your teacher to reset it.
-      </p>
     </>
   );
 }

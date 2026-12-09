@@ -335,9 +335,9 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
   
   if (step === 'setup') {
     return (
-      <section className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 max-w-2xl animate-fadeIn">
+      <section className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 max-w-2xl animate-fadeIn">
         <div className="flex items-center gap-3">
-          <span className="w-11 h-11 rounded-full bg-brand-tint text-brand-ink flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center shrink-0">
             <MessageSquare className="w-5 h-5" aria-hidden="true" />
           </span>
           <div>
@@ -386,11 +386,11 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
   return (
     <div className="space-y-6">
       {status !== 'graded' && status !== 'error' && status !== 'grading' && (
-        <section className="flex flex-col h-[72dvh] min-h-[440px] md:h-[620px] bg-surface border border-line rounded-2xl shadow-card overflow-hidden">
+        <section className="flex flex-col h-[72dvh] min-h-[440px] md:h-[620px] bg-surface border border-line rounded-xl shadow-card overflow-hidden">
           {/* Chat header */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-6 py-3 border-b border-line">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-full bg-brand-tint text-brand-ink flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center shrink-0">
                 <Bot className="w-5 h-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 leading-tight">
@@ -424,14 +424,14 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
               return (
                 <div key={index} className={`flex items-end gap-2 md:gap-3 max-w-[92%] md:max-w-[78%] ${mine ? 'ml-auto flex-row-reverse' : ''}`}>
                   <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${mine ? 'bg-brand text-white' : 'bg-surface border border-line text-brand-ink'}`}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${mine ? 'bg-surface-muted border border-line text-ink' : 'bg-surface border border-line text-ink-muted'}`}
                     aria-hidden="true"
                   >
                     {mine ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                   </span>
                   <div
-                    className={`px-4 py-3 rounded-2xl leading-relaxed ${
-                      mine ? 'bg-brand text-white rounded-br-md' : 'bg-surface border border-line text-ink rounded-bl-md'
+                    className={`px-4 py-3 rounded-xl leading-relaxed ${
+                      mine ? 'bg-surface-muted border border-line text-ink rounded-br-md' : 'bg-surface border border-line text-ink rounded-bl-md'
                     }`}
                     style={readingStyle}
                   >
@@ -441,7 +441,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
                       <button
                         type="button"
                         onClick={() => speakText(msg.content)}
-                        className="mt-1.5 -mb-1 inline-flex items-center gap-1.5 min-h-[32px] text-[13px] font-semibold text-brand-ink hover:underline underline-offset-4"
+                        className="mt-1.5 -mb-1 inline-flex items-center gap-1.5 min-h-[32px] text-[13px] font-semibold text-ink underline underline-offset-4 hover:underline underline-offset-4"
                       >
                         <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                         Play again
@@ -491,7 +491,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
             idleTitle={busy ? 'Please wait...' : 'Tap the microphone to speak'}
             idleHint="Your message is sent when you tap again."
             recordingHint="Tap the button to send your message."
-            className="rounded-none md:rounded-b-2xl"
+            className="rounded-none md:rounded-b-xl"
           >
             <TextSizeControl {...readingSizeControl} className="hidden md:inline-flex" />
           </RecorderBar>

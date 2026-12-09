@@ -50,7 +50,7 @@ export function ConfirmProvider({ children }) {
 const VARIANTS = {
   danger: { icon: Trash2, iconBox: 'bg-danger-tint text-danger', confirm: 'danger' },
   warning: { icon: AlertTriangle, iconBox: 'bg-warning-tint text-warning', confirm: 'primary' },
-  info: { icon: Info, iconBox: 'bg-brand-tint text-brand-ink', confirm: 'primary' },
+  info: { icon: Info, iconBox: 'bg-info-tint text-info', confirm: 'primary' },
   logout: { icon: LogOut, iconBox: 'bg-surface-muted text-ink-muted', confirm: 'primary' },
 };
 
@@ -83,7 +83,7 @@ function ConfirmModal({ title, message, confirmLabel, cancelLabel, variant, onCo
           type="button"
           onClick={onCancel}
           aria-label="Close"
-          className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-lg text-ink-subtle hover:text-ink hover:bg-surface-muted"
+          className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-[10px] text-ink-subtle hover:text-ink hover:bg-surface-muted"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

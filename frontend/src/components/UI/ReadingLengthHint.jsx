@@ -32,7 +32,7 @@ export function ReadingLengthHint({ text }) {
     Icon = CheckCircle2;
     advice = 'Good length for whole-school sessions: hundreds of students can get results within minutes.';
   } else if (words <= 150) {
-    tone = 'text-brand-ink border-brand/30 bg-brand-tint';
+    tone = 'text-info border-info/30 bg-info-tint';
     Icon = Info;
     advice = 'Good for class sessions. With 200+ students at once, some will wait longer for results.';
   } else {
@@ -42,7 +42,7 @@ export function ReadingLengthHint({ text }) {
   }
 
   return (
-    <div className={`mt-2 p-2.5 rounded-lg border text-xs leading-relaxed space-y-1 ${tone}`}>
+    <div className={`mt-2 p-2.5 rounded-[10px] border text-xs leading-relaxed space-y-1 ${tone}`}>
       <div className="flex items-center gap-1.5 font-semibold">
         <Clock className="w-3.5 h-3.5 shrink-0" />
         <span>

@@ -2,13 +2,14 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { Clock, Users, TrendingUp, ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react';
 import { MODE_LABELS } from '../../utils/modes';
 
-// One colour per practice mode (readable on light and dark backgrounds)
+// One chart colour per practice mode: HreFSpeak orange first, then neutral steps (tokens in index.css,
+// with their own dark-mode values).
 const MODE_COLORS = [
-  ['read_aloud', MODE_LABELS.read_aloud, '#3446D4'],
-  ['qa', MODE_LABELS.qa, '#0E9384'],
-  ['conversation', MODE_LABELS.conversation, '#7A5AF8'],
-  ['debate', MODE_LABELS.debate, '#DC6803'],
-  ['mattering', MODE_LABELS.mattering, '#DD2590'],
+  ['read_aloud', MODE_LABELS.read_aloud, 'rgb(var(--c-viz-1))'],
+  ['qa', MODE_LABELS.qa, 'rgb(var(--c-viz-2))'],
+  ['conversation', MODE_LABELS.conversation, 'rgb(var(--c-viz-3))'],
+  ['debate', MODE_LABELS.debate, 'rgb(var(--c-viz-4))'],
+  ['mattering', MODE_LABELS.mattering, 'rgb(var(--c-viz-5))'],
 ];
 
 function formatDuration(totalSeconds) {
@@ -149,10 +150,10 @@ export function ActivityTab({
         <button
           type="button"
           onClick={() => changeSort(id)}
-          className={`inline-flex items-center gap-1.5 -mx-1.5 px-1.5 py-1 rounded-md hover:bg-surface hover:text-ink transition-colors ${active ? 'text-ink' : ''}`}
+          className={`inline-flex items-center gap-1.5 -mx-1.5 px-1.5 py-1 rounded-[10px] hover:bg-surface hover:text-ink transition-colors ${active ? 'text-ink' : ''}`}
         >
           {children}
-          <Icon className={`w-3.5 h-3.5 ${active ? 'text-brand-ink' : 'opacity-50'}`} aria-hidden="true" />
+          <Icon className={`w-3.5 h-3.5 ${active ? 'text-ink' : 'opacity-50'}`} aria-hidden="true" />
         </button>
       </th>
     );
@@ -188,8 +189,8 @@ export function ActivityTab({
     <div className="space-y-6 animate-fadeIn">
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-surface border border-line p-5 rounded-2xl border border-line flex items-center space-x-4">
-          <div className="p-3 bg-brand-tint text-brand-ink rounded-xl">
+        <div className="bg-surface border border-line p-5 rounded-xl border border-line flex items-center space-x-4">
+          <div className="p-3 bg-surface-muted text-ink-muted rounded-xl">
             <Clock size={24} />
           </div>
           <div>
@@ -198,8 +199,8 @@ export function ActivityTab({
           </div>
         </div>
         
-        <div className="bg-surface border border-line p-5 rounded-2xl border border-line flex items-center space-x-4">
-          <div className="p-3 bg-brand-tint text-brand-ink rounded-xl">
+        <div className="bg-surface border border-line p-5 rounded-xl border border-line flex items-center space-x-4">
+          <div className="p-3 bg-surface-muted text-ink-muted rounded-xl">
             <TrendingUp size={24} />
           </div>
           <div>
@@ -208,8 +209,8 @@ export function ActivityTab({
           </div>
         </div>
 
-        <div className="bg-surface border border-line p-5 rounded-2xl border border-line flex items-center space-x-4">
-          <div className="p-3 bg-success-tint text-success rounded-xl">
+        <div className="bg-surface border border-line p-5 rounded-xl border border-line flex items-center space-x-4">
+          <div className="p-3 bg-surface-muted text-ink-muted rounded-xl">
             <Users size={24} />
           </div>
           <div>
@@ -226,7 +227,7 @@ export function ActivityTab({
           <select
             value={selectedActivityClass}
             onChange={(e) => setSelectedActivityClass(e.target.value)}
-            className="px-4 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 min-w-[200px]"
+            className="px-4 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand min-w-[200px]"
           >
             <option value="all">All Classes</option>
             {classesList.map(c => (
@@ -237,7 +238,7 @@ export function ActivityTab({
       </div>
 
       {/* Activity Table */}
-      <div className="bg-surface border border-line rounded-2xl border border-line overflow-hidden">
+      <div className="bg-surface border border-line rounded-xl border border-line overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -301,7 +302,7 @@ export function ActivityTab({
                       </td>
                       <td className="px-6 py-4">
                         {row.totalActiveSeconds > 0 ? (
-                          <div className="flex h-2.5 w-full bg-surface-muted rounded-full overflow-hidden">
+                          <div className="flex gap-0.5 h-2.5 w-full rounded-full overflow-hidden">
                             {MODE_COLORS.map(([key, label, color]) => (
                               <div key={key} style={{ width: getWidth(row.modeBreakdown[key]), backgroundColor: color }} title={label} />
                             ))}
@@ -326,14 +327,14 @@ export function ActivityTab({
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1 text-xs font-medium rounded-md bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
+                className="px-3 py-1 text-xs font-medium rounded-[10px] bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
               >
                 Previous
               </button>
               <button
                 onClick={() => setCurrentPage(p => p + 1)}
                 disabled={currentPage * itemsPerPage >= sortedData.length}
-                className="px-3 py-1 text-xs font-medium rounded-md bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
+                className="px-3 py-1 text-xs font-medium rounded-[10px] bg-surface-muted text-ink-muted disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
               >
                 Next
               </button>

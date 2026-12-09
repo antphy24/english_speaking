@@ -471,7 +471,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
   );
 
   const issuePanel = (
-    <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-2">
+    <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-2">
       <span className="block text-[13px] font-semibold text-ink-muted">Motion</span>
       <p className="text-[15px] font-semibold text-ink leading-snug">{d.motion}</p>
       {roleBadge}
@@ -485,7 +485,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
   );
 
   const notesPanel = (
-    <section className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 h-full flex flex-col gap-3">
+    <section className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 h-full flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <FileText className="w-5 h-5 text-ink-subtle" aria-hidden="true" />
@@ -546,9 +546,9 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
 
   if (step === 'setup') {
     return (
-      <section className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 max-w-3xl animate-fadeIn">
+      <section className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 max-w-3xl animate-fadeIn">
         <div className="flex items-center gap-3">
-          <span className="w-11 h-11 rounded-full bg-brand-tint text-brand-ink flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center shrink-0">
             <Lightbulb className="w-5 h-5" aria-hidden="true" />
           </span>
           <div>
@@ -565,7 +565,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
             ['4', 'Speaker score', '69-81 scale'],
           ].map(([n, name, detail]) => (
             <li key={n} className="bg-surface-muted rounded-xl p-3.5">
-              <span className="w-6 h-6 rounded-full bg-surface text-brand-ink text-xs font-bold flex items-center justify-center">{n}</span>
+              <span className="w-6 h-6 rounded-full bg-surface text-ink-muted text-xs font-bold flex items-center justify-center">{n}</span>
               <p className="mt-2 text-sm font-semibold text-ink">{name}</p>
               <p className="text-[13px] text-ink-subtle">{detail}</p>
             </li>
@@ -591,11 +591,11 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
                   type="button"
                   onClick={() => setRole(value)}
                   aria-pressed={role === value}
-                  className={`min-h-[56px] px-4 py-2.5 rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                    role === value ? 'bg-brand-tint border-brand ring-1 ring-inset ring-brand' : 'bg-surface border-line-strong hover:bg-surface-muted'
+                  className={`min-h-[56px] px-4 py-2.5 rounded-[10px] border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    role === value ? 'bg-selection border-ink ring-1 ring-inset ring-ink' : 'bg-surface border-line-strong hover:bg-surface-muted'
                   }`}
                 >
-                  <span className={`block text-[15px] font-semibold ${role === value ? 'text-brand-ink' : 'text-ink'}`}>{label}</span>
+                  <span className={`block text-[15px] font-semibold text-ink`}>{label}</span>
                   <span className="block text-[13px] text-ink-subtle">{sub}</span>
                 </button>
               ))}
@@ -617,7 +617,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
           <Button size="sm" fullWidth icon={Mic} onClick={handleGoToArgument}>Deliver argument</Button>
         </PinnedBar>
         <aside className="lg:col-span-1 space-y-4">
-          <div className="hidden lg:block bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-4">
+          <div className="hidden lg:block bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-4">
             <div>
               <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-muted">
                 <Clock className="w-4 h-4" aria-hidden="true" /> Breakdown time left
@@ -629,11 +629,11 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
           {issuePanel}
         </aside>
 
-        <section className="lg:col-span-2 bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-5">
+        <section className="lg:col-span-2 bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-5">
           {NOTE_FIELDS.map(({ key, label, icon: Icon, hint, placeholder }) => (
             <div key={key} className="space-y-1.5">
               <label htmlFor={`mattering-${key}`} className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <Icon className="w-4 h-4 text-brand-ink" aria-hidden="true" />
+                <Icon className="w-4 h-4 text-ink-muted" aria-hidden="true" />
                 {label}
               </label>
               <p className="text-[13px] text-ink-subtle">{hint}</p>
@@ -660,9 +660,9 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 animate-fadeIn">
         {pinnedRecorder('argument', ARGUMENT_SECONDS, 'Record argument')}
         <aside className="lg:col-span-1 space-y-4">
-          <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-4">
+          <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-4">
             <div className="text-center">
-              <span className="text-[13px] font-semibold text-brand-ink">Round 1</span>
+              <span className="text-[13px] font-semibold text-ink-muted">Round 1</span>
               <h2 className="text-base font-bold text-ink">Your argument</h2>
               <p className="text-sm text-ink-muted mt-1">One argument, {describeDuration(ARGUMENT_SECONDS)}: claim, reasoning, example, link back.</p>
             </div>
@@ -679,7 +679,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
     return (
       <div className="animate-fadeIn">
         {working === 'opposition' ? (
-          <div className="bg-surface border border-line rounded-2xl shadow-card py-6">
+          <div className="bg-surface border border-line rounded-xl shadow-card py-6">
             <Spinner message="The other side is preparing a counter-argument..." />
             {sparringBusy && (
               <p className="text-sm text-warning text-center -mt-2 pb-2">The AI is busy right now - still trying, please wait.</p>
@@ -698,9 +698,9 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 animate-fadeIn">
         {pinnedRecorder('rebuttal', REBUTTAL_SECONDS, 'Record rebuttal')}
         <aside className="lg:col-span-1 space-y-4">
-          <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-6 space-y-4">
+          <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-6 space-y-4">
             <div className="text-center">
-              <span className="text-[13px] font-semibold text-brand-ink">Round 2</span>
+              <span className="text-[13px] font-semibold text-ink-muted">Round 2</span>
               <h2 className="text-base font-bold text-ink">Rebuttal</h2>
               <p className="text-sm text-ink-muted mt-1">
                 {prepping
@@ -721,7 +721,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
         </aside>
 
         <div className="lg:col-span-2 space-y-4">
-          <section className="bg-warning-tint rounded-2xl p-5 md:p-6">
+          <section className="bg-warning-tint rounded-xl p-5 md:p-6">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2">
                 <Swords className="w-5 h-5 text-warning" aria-hidden="true" />
@@ -734,7 +734,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
               Tip: say which point you are answering, why it is wrong or not enough, and why your side still wins.
             </p>
           </section>
-          <section className="bg-surface border border-line rounded-2xl p-5 md:p-6">
+          <section className="bg-surface border border-line rounded-xl p-5 md:p-6">
             <span className="block text-[13px] font-semibold text-ink-muted">Your argument (what the AI heard)</span>
             <p className="text-ink-muted leading-relaxed mt-2 whitespace-pre-wrap" style={readingStyle}>{argument}</p>
           </section>
@@ -787,10 +787,10 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
     };
     return (
       <div className="space-y-5 animate-fadeIn">
-        <section className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7">
+        <section className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <span className="text-[13px] font-semibold text-brand-ink">Mattering result</span>
+              <span className="text-[13px] font-semibold text-ink-muted">Mattering result</span>
               <h2 className="text-lg md:text-xl font-bold text-ink leading-snug">{d.motion}</h2>
               <div className="mt-2">{roleBadge}</div>
               <p className="mt-3 text-[13px] flex items-center gap-1.5 text-ink-muted" aria-live="polite">
@@ -802,7 +802,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
                 </span>
               </p>
             </div>
-            <div className="flex items-center gap-4 p-4 border border-line rounded-2xl">
+            <div className="flex items-center gap-4 p-4 border border-line rounded-xl">
               <div className="text-center">
                 <div className="text-[13px] font-semibold text-ink-muted">Speaker score</div>
                 <div className="text-5xl font-bold text-ink tabular-nums leading-tight">{score}</div>
@@ -821,7 +821,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
                   <div
                     key={range}
                     aria-current={here ? 'true' : undefined}
-                    className={`rounded-xl p-2 text-center ${here ? 'bg-brand text-white' : 'bg-surface-muted text-ink-muted'}`}
+                    className={`rounded-xl p-2 text-center ${here ? 'bg-ink text-surface' : 'bg-surface-muted text-ink-muted'}`}
                   >
                     <div className="text-sm font-bold tabular-nums">{range}</div>
                     <div className="text-xs leading-tight mt-0.5">{label}</div>
@@ -832,32 +832,32 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
           </div>
         </section>
 
-        <section className="flex gap-3 p-5 md:p-6 rounded-2xl bg-brand-tint">
-          <Lightbulb className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" aria-hidden="true" />
+        <section className="flex gap-3 p-5 md:p-6 rounded-xl bg-surface-muted">
+          <Lightbulb className="w-5 h-5 text-ink-muted shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h3 className="text-[15px] font-semibold text-brand-ink">Adjudicator's feedback</h3>
+            <h3 className="text-[15px] font-semibold text-ink">Adjudicator's feedback</h3>
             <p className="text-[15px] text-ink leading-relaxed mt-1 whitespace-pre-wrap">{result.overall_feedback}</p>
           </div>
         </section>
 
         <div className={`grid grid-cols-1 gap-4 ${result.rebuttal_feedback ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
-          <section className="bg-surface border border-line rounded-2xl p-5">
-            <h3 className="flex items-center gap-2 text-base font-bold text-ink"><Target className="w-4 h-4 text-brand-ink" aria-hidden="true" />Your argument</h3>
+          <section className="bg-surface border border-line rounded-xl p-5">
+            <h3 className="flex items-center gap-2 text-base font-bold text-ink"><Target className="w-4 h-4 text-ink-muted" aria-hidden="true" />Your argument</h3>
             <p className="mt-2 text-[15px] text-ink-muted leading-relaxed">{result.argument_feedback}</p>
           </section>
           {result.rebuttal_feedback && (
-            <section className="bg-surface border border-line rounded-2xl p-5">
+            <section className="bg-surface border border-line rounded-xl p-5">
               <h3 className="flex items-center gap-2 text-base font-bold text-ink"><Swords className="w-4 h-4 text-warning" aria-hidden="true" />Your rebuttal</h3>
               <p className="mt-2 text-[15px] text-ink-muted leading-relaxed">{result.rebuttal_feedback}</p>
             </section>
           )}
-          <section className="bg-surface border border-line rounded-2xl p-5">
+          <section className="bg-surface border border-line rounded-xl p-5">
             <h3 className="flex items-center gap-2 text-base font-bold text-ink"><BookOpen className="w-4 h-4 text-success" aria-hidden="true" />Read up on</h3>
             <p className="mt-2 text-[15px] text-ink-muted leading-relaxed">{result.knowledge_gaps}</p>
           </section>
         </div>
 
-        <section className="bg-surface border border-line rounded-2xl p-5 md:p-6 space-y-5">
+        <section className="bg-surface border border-line rounded-xl p-5 md:p-6 space-y-5">
           <div>
             <h3 className="text-[15px] font-semibold text-ink mb-2">Your argument (what the AI heard)</h3>
             <p className="text-[15px] text-ink leading-relaxed bg-surface-muted rounded-xl p-4 whitespace-pre-wrap">{argument}</p>

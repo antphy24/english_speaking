@@ -3,7 +3,7 @@ import { Save, Plus, Trash2, Image as ImageIcon, Upload, AlertTriangle } from 'l
 import { researchRequest } from '../../utils/researchApi';
 import { supabaseTeacher } from '../../utils/supabaseClient';
 
-const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-2 focus:ring-brand/30';
+const input = 'w-full min-h-[40px] bg-surface border border-line-strong rounded-[10px] px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-brand focus:ring-1 focus:ring-brand';
 
 function nextId(prefix, existing) {
   let n = existing.length + 1;
@@ -110,13 +110,13 @@ export default function TestEditor({ test, hasAttempts, onSaved, setError, setSu
       </label>
 
       {content.parts.map((part, pIdx) => (
-        <div key={part.id} className="bg-surface border border-line rounded-2xl p-4 space-y-3">
+        <div key={part.id} className="bg-surface border border-line rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2">
             <input className={`${input} font-bold`} value={part.title}
                    onChange={(e) => update((c) => { c.parts[pIdx].title = e.target.value; })} />
             {content.parts.length > 1 && (
               <button title="Remove part" onClick={() => update((c) => { c.parts.splice(pIdx, 1); })}
-                      className="p-2 rounded-xl bg-surface border border-line text-ink-subtle hover:text-danger">
+                      className="p-2 rounded-[10px] bg-surface border border-line text-ink-subtle hover:text-danger">
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
@@ -140,12 +140,12 @@ export default function TestEditor({ test, hasAttempts, onSaved, setError, setSu
                        ref={(el) => { fileRefs.current[part.id] = el; }}
                        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadImage(part.id, f); }} />
                 <button onClick={() => fileRefs.current[part.id]?.click()} disabled={uploading === part.id}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-line text-xs text-ink-muted hover:border-brand">
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-[10px] bg-surface border border-line text-xs text-ink-muted hover:border-line-strong">
                   <Upload className="w-3.5 h-3.5" /> {uploading === part.id ? 'Uploading...' : (part.image_path ? 'Replace picture' : 'Add picture')}
                 </button>
                 {part.image_path && (
                   <button onClick={() => uploadImage(part.id, null, true)} disabled={uploading === part.id}
-                          className="px-3 py-2 rounded-xl bg-surface border border-line text-xs text-ink-muted hover:text-danger">
+                          className="px-3 py-2 rounded-[10px] bg-surface border border-line text-xs text-ink-muted hover:text-danger">
                     Remove
                   </button>
                 )}
@@ -167,12 +167,12 @@ export default function TestEditor({ test, hasAttempts, onSaved, setError, setSu
                 </div>
                 <div className="flex flex-wrap gap-3 pl-12 text-xs text-ink-muted">
                   <label className="flex items-center gap-1.5">Thinking time
-                    <input type="number" min={0} max={120} className="w-16 bg-surface border border-line-strong rounded-lg px-2 py-1 text-ink"
+                    <input type="number" min={0} max={120} className="w-16 bg-surface border border-line-strong rounded-[10px] px-2 py-1 text-ink"
                            value={item.prep_seconds || 0}
                            onChange={(e) => update((c) => { c.parts[pIdx].items[iIdx].prep_seconds = Number(e.target.value); })} />s
                   </label>
                   <label className="flex items-center gap-1.5">Answer time
-                    <input type="number" min={10} max={300} className="w-16 bg-surface border border-line-strong rounded-lg px-2 py-1 text-ink"
+                    <input type="number" min={10} max={300} className="w-16 bg-surface border border-line-strong rounded-[10px] px-2 py-1 text-ink"
                            value={item.speak_seconds}
                            onChange={(e) => update((c) => { c.parts[pIdx].items[iIdx].speak_seconds = Number(e.target.value); })} />s
                   </label>
@@ -180,7 +180,7 @@ export default function TestEditor({ test, hasAttempts, onSaved, setError, setSu
               </div>
             ))}
             <button onClick={() => update((c) => { c.parts[pIdx].items.push({ id: nextId(`${part.id}q`, allItemIds), prompt: '', speak_seconds: 30, prep_seconds: 0 }); })}
-                    className="flex items-center gap-1.5 text-xs text-brand-ink hover:text-brand-ink">
+                    className="flex items-center gap-1.5 text-xs text-ink underline underline-offset-4 hover:text-ink">
               <Plus className="w-3.5 h-3.5" /> Add question
             </button>
           </div>
@@ -188,7 +188,7 @@ export default function TestEditor({ test, hasAttempts, onSaved, setError, setSu
       ))}
 
       <button onClick={() => update((c) => { const id = nextId('p', c.parts.map((p) => p.id)); c.parts.push({ id, title: `Part ${c.parts.length + 1}`, instructions: '', image_path: null, image_note: '', items: [{ id: `${id}q1`, prompt: '', speak_seconds: 30, prep_seconds: 0 }] }); })}
-              className="flex items-center gap-1.5 text-xs text-brand-ink hover:text-brand-ink">
+              className="flex items-center gap-1.5 text-xs text-ink underline underline-offset-4 hover:text-ink">
         <Plus className="w-3.5 h-3.5" /> Add part
       </button>
 
@@ -197,7 +197,7 @@ export default function TestEditor({ test, hasAttempts, onSaved, setError, setSu
           {allItemIds.length} questions · max {Math.round(totalSeconds / 6) / 10} min of thinking + speaking
         </span>
         <button onClick={save} disabled={saving || !dirty}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 text-white text-xs font-bold">
+                className="flex items-center gap-2 px-4 py-2.5 rounded-[10px] bg-brand hover:bg-brand-hover disabled:opacity-40 text-white text-xs font-bold">
           <Save className="w-4 h-4" /> {saving ? 'Saving...' : dirty ? 'Save test' : 'Saved'}
         </button>
       </div>

@@ -43,9 +43,9 @@ export default function CapacityPanel({ testId, totalStudents }) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-brand-tint border border-brand/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <div className="bg-surface border border-line rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div className="flex items-start gap-3">
-          <CalendarDays className="w-6 h-6 text-brand-ink shrink-0 mt-0.5" />
+          <CalendarDays className="w-6 h-6 text-ink-muted shrink-0 mt-0.5" />
           <div>
             <div className="text-sm text-ink-muted">Schedule about</div>
             <div className="text-2xl font-extrabold text-ink">{per} students per day</div>
@@ -56,7 +56,7 @@ export default function CapacityPanel({ testId, totalStudents }) {
           </div>
         </div>
         <button onClick={load} disabled={loading}
-                className="self-start sm:self-center flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-muted border border-line text-xs text-ink-muted">
+                className="self-start sm:self-center flex items-center gap-2 px-3 py-2 rounded-[10px] bg-surface-muted border border-line text-xs text-ink-muted">
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </button>
       </div>
@@ -67,8 +67,8 @@ export default function CapacityPanel({ testId, totalStudents }) {
         the scoring from falling behind.
       </p>
 
-      <div className="bg-surface border border-line rounded-2xl p-4 space-y-3">
-        <h4 className="text-sm font-bold text-ink flex items-center gap-2"><Cpu className="w-4 h-4 text-brand-ink" />AI scoring (Gemini listens to the audio)</h4>
+      <div className="bg-surface border border-line rounded-xl p-4 space-y-3">
+        <h4 className="text-sm font-bold text-ink flex items-center gap-2"><Cpu className="w-4 h-4 text-ink-muted" />AI scoring (Gemini listens to the audio)</h4>
         {s.check && (
           <p className={`text-xs flex items-center gap-1.5 ${s.check.ok ? 'text-success' : 'text-danger'}`}>
             {s.check.ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertTriangle className="w-3.5 h-3.5" />}
@@ -85,8 +85,8 @@ export default function CapacityPanel({ testId, totalStudents }) {
         </div>
       </div>
 
-      <div className="bg-surface border border-line rounded-2xl p-4 space-y-3">
-        <h4 className="text-sm font-bold text-ink flex items-center gap-2"><Mic className="w-4 h-4 text-brand-ink" />Transcription (Groq Whisper)</h4>
+      <div className="bg-surface border border-line rounded-xl p-4 space-y-3">
+        <h4 className="text-sm font-bold text-ink flex items-center gap-2"><Mic className="w-4 h-4 text-ink-muted" />Transcription (Groq Whisper)</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           <Stat label="Students / day" value={t.students_per_day} sub={`~${t.est_audio_seconds_per_student}s audio each (${t.estimate_from})`} />
           <Stat label="Students / hour" value={t.students_per_hour} />
@@ -97,16 +97,16 @@ export default function CapacityPanel({ testId, totalStudents }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="bg-surface border border-line rounded-2xl p-4">
-          <h4 className="text-sm font-bold text-ink flex items-center gap-2 mb-2"><Gauge className="w-4 h-4 text-brand-ink" />Waiting work</h4>
+        <div className="bg-surface border border-line rounded-xl p-4">
+          <h4 className="text-sm font-bold text-ink flex items-center gap-2 mb-2"><Gauge className="w-4 h-4 text-ink-muted" />Waiting work</h4>
           <p className="text-xs text-ink-muted">{cap.backlog.answers_waiting_transcription ?? '-'} answers waiting for transcription</p>
           <p className="text-xs text-ink-muted">{cap.backlog.tests_waiting_scoring ?? '-'} tests waiting for AI scoring</p>
           {cap.backlog.days_to_clear > 0 && (
             <p className="text-xs text-warning mt-1">About {cap.backlog.days_to_clear} day(s) to score everything waiting.</p>
           )}
         </div>
-        <div className="bg-surface border border-line rounded-2xl p-4">
-          <h4 className="text-sm font-bold text-ink flex items-center gap-2 mb-2"><HardDrive className="w-4 h-4 text-brand-ink" />Recording storage</h4>
+        <div className="bg-surface border border-line rounded-xl p-4">
+          <h4 className="text-sm font-bold text-ink flex items-center gap-2 mb-2"><HardDrive className="w-4 h-4 text-ink-muted" />Recording storage</h4>
           <p className="text-xs text-ink-muted">{cap.storage.used_mb ?? '-'} MB used by research recordings</p>
           <p className="text-xs text-ink-muted">~{cap.storage.est_mb_per_student_test} MB per student per test · free plan {cap.storage.limit_mb} MB (shared with practice recordings)</p>
         </div>

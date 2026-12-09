@@ -7,7 +7,7 @@ function NotFound() {
     <div className="min-h-screen bg-canvas text-ink flex items-center justify-center p-4">
       <div className="text-center flex flex-col items-center gap-4 max-w-md">
         <Logo size="lg" markOnly />
-        <p className="text-[13px] font-semibold text-brand-ink">Error 404</p>
+        <p className="text-[13px] font-semibold text-ink-muted">Error 404</p>
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight">This page does not exist</h1>
         <p className="text-[15px] text-ink-muted">
           The link may be old or mistyped. Go back to the start and try again.

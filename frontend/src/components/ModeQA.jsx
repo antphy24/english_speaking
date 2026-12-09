@@ -598,9 +598,9 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
           selectedId={selectedSet?.id}
           onSelect={(item) => setSelectedSet(sets.find((s) => s.id === item.id))}
         />
-        <section className="flex-1 min-w-0 bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 space-y-5">
+        <section className="flex-1 min-w-0 bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 space-y-5">
           <div>
-            <span className="block text-[13px] font-semibold text-brand-ink">Speaking practice</span>
+            <span className="block text-[13px] font-semibold text-ink-muted">Speaking practice</span>
             <h2 className="text-lg font-bold text-ink leading-snug">{selectedSet?.title}</h2>
             <p className="text-sm text-ink-muted mt-1">
               {count} question{count === 1 ? '' : 's'} · about {minutes} min
@@ -640,14 +640,14 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
           <div className="h-full bg-brand rounded-full transition-[width]" style={{ width: `${(index / total) * 100}%` }} />
         </div>
         {awayWarning && (
-          <div className="flex items-start gap-3 p-4 rounded-2xl bg-warning-tint border border-warning/30" role="alert">
+          <div className="flex items-start gap-3 p-4 rounded-xl bg-warning-tint border border-warning/30" role="alert">
             <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-[15px] text-ink">
               You left the app during this question. This has been recorded for your teacher. Stay here and answer in your own words.
             </p>
           </div>
         )}
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 space-y-5">
+        <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 space-y-5">
           {sessionRef.current.showText ? (
             <div className="flex items-start justify-between gap-3">
               <p className="font-semibold text-ink leading-snug text-lg md:text-xl select-none [-webkit-touch-callout:none]"
@@ -658,8 +658,8 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <span className="w-11 h-11 rounded-full bg-brand-tint flex items-center justify-center shrink-0">
-                <Ear className="w-5 h-5 text-brand-ink" aria-hidden="true" />
+              <span className="w-11 h-11 rounded-full bg-surface-muted flex items-center justify-center shrink-0">
+                <Ear className="w-5 h-5 text-ink-muted" aria-hidden="true" />
               </span>
               <div>
                 <p className="font-semibold text-ink text-lg leading-snug">Question {index + 1}</p>
@@ -670,7 +670,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
 
           {phase === 'reading' && (
             <p className="text-[15px] text-ink-muted flex items-center gap-2" aria-live="polite">
-              <Volume2 className="w-5 h-5 animate-pulse text-brand-ink" />Listen to the question...
+              <Volume2 className="w-5 h-5 animate-pulse text-ink-muted" />Listen to the question...
             </p>
           )}
 
@@ -713,7 +713,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
 
   if (stage === 'finishing') {
     return (
-      <div className="bg-surface border border-line rounded-2xl shadow-card p-8 flex flex-col items-center gap-3 text-center">
+      <div className="bg-surface border border-line rounded-xl shadow-card p-8 flex flex-col items-center gap-3 text-center">
         <Loader2 className="w-8 h-8 animate-spin text-brand-ink" />
         <p className="text-[15px] font-semibold text-ink">Getting your answers ready...</p>
         <p className="text-sm text-ink-muted tabular-nums">{turnsReady} of {total} answers transcribed</p>
@@ -737,7 +737,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
           onSaveToLeaderboard={handleSaveToLeaderboard}
         />
         {answers.length > 0 && (
-          <div className="bg-surface border border-line rounded-2xl p-5 md:px-7 space-y-4">
+          <div className="bg-surface border border-line rounded-xl p-5 md:px-7 space-y-4">
             <h4 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
               <ListChecks className="w-4 h-4 text-ink-subtle" aria-hidden="true" />What the AI heard
             </h4>

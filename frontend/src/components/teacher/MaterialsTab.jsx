@@ -35,7 +35,7 @@ function DurationInput({ field, seconds, onChange, label }) {
   const box = 'w-7 bg-transparent text-center text-sm font-semibold text-ink tabular-nums outline-none';
   return (
     <div
-      className="inline-flex items-center h-9 px-2 bg-surface border border-line-strong rounded-lg focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/30 shrink-0"
+      className="inline-flex items-center h-9 px-2 bg-surface border border-line-strong rounded-[10px] focus-within:border-brand focus-within:ring-1 focus-within:ring-brand shrink-0"
       title={`Allowed ${shortDuration(field.min)} – ${shortDuration(field.max)}`}
     >
       <input inputMode="numeric" aria-label={`${label} minutes`} value={shown.m}
@@ -59,12 +59,12 @@ function MaterialTimerFields({ mode, value, onChange }) {
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-ink-muted flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" aria-hidden="true" />{OPTION_FIELDS[mode] ? 'Timing and display' : 'Timing'}
-          <span className={`font-semibold px-1.5 py-0.5 rounded ${isDefault ? 'bg-surface-muted text-ink-subtle' : 'bg-brand-tint text-brand-ink'}`}>
+          <span className={`font-semibold px-1.5 py-0.5 rounded ${isDefault ? 'bg-surface-muted text-ink-subtle' : 'bg-info-tint text-info'}`}>
             {isDefault ? 'Standard' : 'Custom'}
           </span>
         </span>
         {!isDefault && (
-          <button type="button" onClick={() => onChange(null)} className="text-xs font-semibold text-brand-ink hover:underline underline-offset-4">
+          <button type="button" onClick={() => onChange(null)} className="text-xs font-semibold text-ink underline underline-offset-4 hover:underline underline-offset-4">
             Reset
           </button>
         )}
@@ -91,7 +91,7 @@ function MaterialTimerFields({ mode, value, onChange }) {
               <div className="text-xs text-ink-subtle">{f.hint}</div>
             </div>
             <input type="checkbox" checked={options[f.key]} onChange={(e) => change({ [f.key]: e.target.checked })}
-              className="w-4 h-4 text-brand-ink bg-surface border-line-strong rounded shrink-0" />
+              className="w-4 h-4 text-ink-muted bg-surface border-line-strong rounded shrink-0" />
           </label>
         ))}
       </div>
@@ -247,7 +247,7 @@ export function MaterialsTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-fadeIn">
       {/* Left col: Add Material */}
-      <div className="lg:col-span-5 bg-surface border border-line p-6 rounded-2xl border border-line space-y-4">
+      <div className="lg:col-span-5 bg-surface border border-line p-6 rounded-xl border border-line space-y-4">
         <h3 className="font-bold text-base text-ink">Add Class Material</h3>
         
         <form onSubmit={handleCreateMaterial} className="space-y-4">
@@ -262,7 +262,7 @@ export function MaterialsTab({
                     value="class"
                     checked={materialCreationMode === 'class'}
                     onChange={() => setMaterialCreationMode('class')}
-                    className="text-brand-ink bg-surface-muted border-line"
+                    className="text-ink-muted bg-surface-muted border-line"
                   />
                   <span>Custom Class Material</span>
                 </label>
@@ -272,7 +272,7 @@ export function MaterialsTab({
                     value="global"
                     checked={materialCreationMode === 'global'}
                     onChange={() => setMaterialCreationMode('global')}
-                    className="text-brand-ink bg-surface-muted border-line"
+                    className="text-ink-muted bg-surface-muted border-line"
                   />
                   <span>Global Default Material</span>
                 </label>
@@ -285,7 +285,7 @@ export function MaterialsTab({
             <div className="space-y-2 text-left">
               <label className="text-xs font-bold text-ink-muted block flex justify-between items-center">
                 <span>Target Classrooms</span>
-                <span className="text-brand-ink lowercase font-normal">{selectedClassesMaterial.length} selected</span>
+                <span className="text-ink-muted lowercase font-normal">{selectedClassesMaterial.length} selected</span>
               </label>
               <div className="max-h-32 overflow-y-auto space-y-1 bg-surface-muted border border-line rounded-xl p-2">
                 {classesList.length === 0 ? (
@@ -303,7 +303,7 @@ export function MaterialsTab({
                             setSelectedClassesMaterial(prev => prev.filter(id => id !== c.id));
                           }
                         }}
-                        className="text-brand-ink bg-surface border-line rounded"
+                        className="text-ink-muted bg-surface border-line rounded"
                       />
                       <span className="truncate">{c.class_name} <span className="text-xs text-ink-subtle">({c.grade_level || 'General'})</span></span>
                     </label>
@@ -317,7 +317,7 @@ export function MaterialsTab({
               <select
                 value={globalGradeLevel}
                 onChange={e => setGlobalGradeLevel(e.target.value)}
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand transition text-sm"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition text-sm"
               >
                 <option value="General">General</option>
                 <option value="Grade 10">Grade 10</option>
@@ -338,7 +338,7 @@ export function MaterialsTab({
                 setActionError('');
                 setActionSuccess('');
               }}
-              className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand transition text-sm"
+              className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition text-sm"
             >
               {MODE_ORDER.map((m) => <option key={m} value={m}>{MODE_LABELS[m]}</option>)}
             </select>
@@ -354,7 +354,7 @@ export function MaterialsTab({
                 value={materialTitle}
                 onChange={e => setMaterialTitle(e.target.value)}
                 placeholder={materialMode === 'read_aloud' ? "e.g. Tech Essay (Hard)" : materialMode === 'debate' ? "e.g. AI in Education" : materialMode === 'mattering' ? "e.g. Phones in School" : "e.g. Daily Life (Set 1)"}
-                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand transition text-sm"
+                className="w-full px-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition text-sm"
               />
             </div>
           )}
@@ -384,7 +384,7 @@ export function MaterialsTab({
                   ? "This House would ban smartphones in schools.\nMany schools now collect phones in the morning. Supporters point to distraction; critics point to safety and digital skills..."
                   : "Hello! Today let's discuss your hobbies. What is something you enjoy doing in your free time?"
               }
-              className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand transition text-sm font-medium leading-relaxed"
+              className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition text-sm font-medium leading-relaxed"
             />
             {materialMode === 'read_aloud' && <ReadingLengthHint text={materialContent} />}
             {materialMode === 'qa' && <QuestionCountHint text={materialContent} />}
@@ -399,7 +399,7 @@ export function MaterialsTab({
 
           <button
             type="submit"
-            className="w-full py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold shadow-md transition cursor-pointer"
+            className="w-full py-2.5 bg-brand hover:bg-brand-hover text-white rounded-[10px] text-xs font-bold shadow-md transition cursor-pointer"
           >
             Add Material
           </button>
@@ -407,7 +407,7 @@ export function MaterialsTab({
       </div>
 
       {/* Right col: Materials List */}
-      <div className="lg:col-span-7 bg-surface border border-line p-5 md:p-6 rounded-2xl shadow-card space-y-4">
+      <div className="lg:col-span-7 bg-surface border border-line p-5 md:p-6 rounded-xl shadow-card space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-bold text-base text-ink">Your materials</h3>
           <span className="text-[13px] text-ink-subtle">
@@ -428,8 +428,8 @@ export function MaterialsTab({
                 type="button"
                 onClick={() => setFilterMode(m)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-sm transition-colors ${
-                  active ? 'bg-brand-tint border-brand text-brand-ink font-semibold' : 'bg-surface border-line-strong text-ink-muted hover:bg-surface-muted'
+                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] border text-sm transition-colors ${
+                  active ? 'bg-selection border-ink text-ink font-semibold' : 'bg-surface border-line-strong text-ink-muted hover:bg-surface-muted'
                 }`}
               >
                 {m === 'all' ? 'All' : MODE_LABELS[m]}
@@ -446,13 +446,13 @@ export function MaterialsTab({
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Search title or text"
             aria-label="Search materials"
-            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
           <select
             value={filterClass}
             onChange={(e) => setFilterClass(e.target.value)}
             aria-label="Filter by class"
-            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+            className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             <option value="all">All classes</option>
             <option value="global">Global materials only</option>
@@ -470,7 +470,7 @@ export function MaterialsTab({
             <button
               type="button"
               onClick={() => { setFilterMode('all'); setFilterClass('all'); setFilterText(''); }}
-              className="text-sm font-semibold text-brand-ink hover:underline underline-offset-4"
+              className="text-sm font-semibold text-ink underline underline-offset-4 hover:underline underline-offset-4"
             >
               Clear filters
             </button>
@@ -486,7 +486,7 @@ export function MaterialsTab({
                         type="text" 
                         value={editTitle} 
                         onChange={e => setEditTitle(e.target.value)} 
-                        className="w-full px-3 py-2 bg-surface border border-line-strong rounded-lg text-ink text-sm focus:border-brand outline-none" 
+                        className="w-full px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" 
                         placeholder="Material Title"
                       />
                     )}
@@ -494,7 +494,7 @@ export function MaterialsTab({
                       rows={4}
                       value={editContent}
                       onChange={e => setEditContent(e.target.value)}
-                      className="w-full px-3 py-2 bg-surface border border-line-strong rounded-lg text-ink text-sm focus:border-brand outline-none"
+                      className="w-full px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none"
                     />
                     {group.mode === 'read_aloud' && <ReadingLengthHint text={editContent} />}
                     {group.mode === 'qa' && <QuestionCountHint text={editContent} />}
@@ -504,9 +504,9 @@ export function MaterialsTab({
                       <div className="space-y-1">
                         <label className="text-xs font-bold text-ink-muted block flex justify-between items-center">
                           <span>Assigned Classes</span>
-                          <span className="text-brand-ink lowercase font-normal">{editClassIds.length} selected</span>
+                          <span className="text-ink-muted lowercase font-normal">{editClassIds.length} selected</span>
                         </label>
-                        <div className="max-h-28 overflow-y-auto space-y-1 bg-surface border border-line rounded-lg p-2">
+                        <div className="max-h-28 overflow-y-auto space-y-1 bg-surface border border-line rounded-[10px] p-2">
                           {classesList.map(c => (
                             <label key={c.id} className="flex items-center space-x-2 text-xs text-ink-muted hover:bg-line p-1.5 rounded cursor-pointer transition">
                               <input 
@@ -519,7 +519,7 @@ export function MaterialsTab({
                                     setEditClassIds(prev => prev.filter(id => id !== c.id));
                                   }
                                 }}
-                                className="text-brand-ink bg-surface-muted border-line rounded"
+                                className="text-ink-muted bg-surface-muted border-line rounded"
                               />
                               <span className="truncate">{c.class_name}</span>
                             </label>
@@ -529,15 +529,15 @@ export function MaterialsTab({
                     )}
 
                     <div className="flex justify-end space-x-2 pt-2">
-                      <button onClick={() => saveEditMaterialGroup(group)} className="p-1.5 bg-success-tint hover:brightness-95 text-success rounded-lg flex items-center space-x-1 text-xs px-3"><Check size={14} /> <span>Save</span></button>
-                      <button onClick={() => setEditingGroupId(null)} className="p-1.5 bg-surface-muted hover:bg-line text-ink-muted rounded-lg flex items-center space-x-1 text-xs px-3"><X size={14} /> <span>Cancel</span></button>
+                      <button onClick={() => saveEditMaterialGroup(group)} className="p-1.5 bg-success-tint hover:brightness-95 text-success rounded-[10px] flex items-center space-x-1 text-xs px-3"><Check size={14} /> <span>Save</span></button>
+                      <button onClick={() => setEditingGroupId(null)} className="p-1.5 bg-surface-muted hover:bg-line text-ink-muted rounded-[10px] flex items-center space-x-1 text-xs px-3"><X size={14} /> <span>Cancel</span></button>
                     </div>
                   </div>
                 ) : (
                   <>
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                        <span className="inline-flex items-center h-6 px-2 bg-brand-tint text-brand-ink rounded-md text-xs font-semibold">{MODE_LABELS[group.mode] || group.mode}</span>
+                        <span className="inline-flex items-center h-6 px-2 bg-surface-muted text-ink-muted rounded-md text-xs font-semibold">{MODE_LABELS[group.mode] || group.mode}</span>
                         
                         {group.isGlobal ? (
                           <span className="text-xs text-success tabular-nums bg-success-tint border border-success/30 px-2 py-0.5 rounded">Global: {group.grade_level}</span>
@@ -571,14 +571,14 @@ export function MaterialsTab({
                     <div className="flex flex-col space-y-2 shrink-0">
                       <button
                         onClick={() => startEditMaterialGroup(group)}
-                        className="p-2 bg-surface border border-line hover:border-brand/30 hover:bg-brand-tint text-ink-subtle hover:text-brand-ink rounded-lg transition cursor-pointer"
+                        className="p-2 bg-surface border border-line hover:border-line-strong hover:bg-surface-muted text-ink-subtle hover:text-ink rounded-[10px] transition cursor-pointer"
                         title="Edit material and class assignments"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteMaterialGroup(group.materials.map(m => m.id))}
-                        className="p-2 bg-surface border border-line hover:border-danger/30 hover:bg-danger-tint text-ink-subtle hover:text-danger rounded-lg transition cursor-pointer"
+                        className="p-2 bg-surface border border-line hover:border-danger/30 hover:bg-danger-tint text-ink-subtle hover:text-danger rounded-[10px] transition cursor-pointer"
                         title="Delete material from all classes"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

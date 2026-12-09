@@ -12,7 +12,7 @@ const ToastContext = createContext(null);
 const TONES = {
   success: { Icon: CheckCircle2, icon: 'text-success' },
   error: { Icon: AlertCircle, icon: 'text-danger' },
-  info: { Icon: Info, icon: 'text-brand-ink' },
+  info: { Icon: Info, icon: 'text-info' },
 };
 
 export function useToast() {
@@ -40,7 +40,7 @@ function ToastItem({ toast, onClose }) {
         type="button"
         onClick={() => onClose(toast.id)}
         aria-label="Close message"
-        className="-m-1.5 p-1.5 rounded-lg text-ink-subtle hover:text-ink hover:bg-surface-muted"
+        className="-m-1.5 p-1.5 rounded-[10px] text-ink-subtle hover:text-ink hover:bg-surface-muted"
       >
         <X className="w-4 h-4" aria-hidden="true" />
       </button>

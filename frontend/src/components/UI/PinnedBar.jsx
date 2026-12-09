@@ -8,7 +8,7 @@ import React from 'react';
  */
 export function PinnedBar({ time, tone = 'text-ink', note, children }) {
   return (
-    <div className="lg:hidden sticky top-2 z-30 bg-surface border border-line rounded-2xl px-3 py-2.5 shadow-pop">
+    <div className="lg:hidden sticky top-2 z-30 bg-surface border border-line rounded-xl px-3 py-2.5 shadow-pop">
       <div className="flex items-center gap-3">
         <div className={`font-bold text-2xl tabular-nums shrink-0 ${tone}`} aria-live="off">{time}</div>
         <div className="flex-1 min-w-0">{children}</div>

@@ -6,10 +6,10 @@ const widthOf = (className = '') => (/(^|\s)(w-|min-w-)/.test(className) ? '' : 
 const CONTROL =
   'min-h-[44px] px-3.5 bg-surface border border-line-strong rounded-[10px] text-ink text-[15px] ' +
   'placeholder:text-ink-subtle transition-shadow ' +
-  'focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30 ' +
+  'focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand ' +
   'disabled:bg-surface-muted disabled:text-ink-subtle disabled:cursor-not-allowed';
 
-const INVALID = 'border-danger focus:border-danger focus:ring-danger-tint';
+const INVALID = 'border-danger focus:border-danger focus:ring-1 focus:ring-danger';
 
 /**
  * Label + control + hint/error, wired up for screen readers.

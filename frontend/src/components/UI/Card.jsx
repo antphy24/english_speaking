@@ -9,7 +9,7 @@ const PADDING = { none: '', sm: 'p-4', md: 'p-5 md:p-6', lg: 'p-6 md:p-8' };
 
 export function Card({ as: Tag = 'div', padding = 'md', className = '', children, ...props }) {
   return (
-    <Tag className={`bg-surface border border-line rounded-2xl shadow-card ${PADDING[padding] ?? ''} ${className}`} {...props}>
+    <Tag className={`bg-surface border border-line rounded-xl shadow-card ${PADDING[padding] ?? ''} ${className}`} {...props}>
       {children}
     </Tag>
   );
@@ -20,7 +20,7 @@ export function CardHeader({ title, description, eyebrow, actions, className = '
   return (
     <div className={`flex flex-wrap items-start justify-between gap-3 ${className}`}>
       <div className="min-w-0 flex flex-col gap-0.5">
-        {eyebrow && <span className="text-[13px] font-semibold text-brand-ink">{eyebrow}</span>}
+        {eyebrow && <span className="text-[13px] font-semibold text-ink-muted">{eyebrow}</span>}
         {title && <h2 className="text-lg font-bold text-ink leading-snug">{title}</h2>}
         {description && <p className="text-sm text-ink-muted">{description}</p>}
       </div>

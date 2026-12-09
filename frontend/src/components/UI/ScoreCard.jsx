@@ -6,7 +6,7 @@ import { Button } from './Button';
 // One place that turns a 0-100 score into words and a colour
 export function scoreBand(val) {
   if (val >= 85) return { label: 'Excellent', text: 'text-success', bar: 'bg-success', stroke: 'stroke-success' };
-  if (val >= 70) return { label: 'Good', text: 'text-brand-ink', bar: 'bg-brand', stroke: 'stroke-brand' };
+  if (val >= 70) return { label: 'Good', text: 'text-info', bar: 'bg-info', stroke: 'stroke-info' };
   if (val >= 50) return { label: 'Fair', text: 'text-warning', bar: 'bg-warning', stroke: 'stroke-warning' };
   return { label: 'Keep practising', text: 'text-danger', bar: 'bg-danger', stroke: 'stroke-danger' };
 }
@@ -89,7 +89,7 @@ export function IntegrityNotice({ integrity, forTeacher = false }) {
   if (copies.length && forTeacher) lines.push(`Tried to copy the question in ${qList(copies)}.`);
   if (forTeacher && integrity.reason) lines.push(`Why: ${integrity.reason}`);
   return (
-    <div className="flex gap-3 p-4 md:p-5 rounded-2xl bg-warning-tint" role="note">
+    <div className="flex gap-3 p-4 md:p-5 rounded-xl bg-warning-tint" role="note">
       <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
         <h4 className="text-[15px] font-semibold text-ink">{forTeacher ? 'Check this attempt' : 'About your score'}</h4>
@@ -189,7 +189,7 @@ export function ScoreCard({ mode, score, onRestart, isSaving, saveStatus, onSave
   const unclear = score.mispronounced_words || [];
 
   return (
-    <section className="bg-surface border border-line rounded-2xl shadow-card animate-fadeIn" aria-label={TITLES[mode] || 'Result'}>
+    <section className="bg-surface border border-line rounded-xl shadow-card animate-fadeIn" aria-label={TITLES[mode] || 'Result'}>
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 md:px-7 pt-5 md:pt-6">
         <div className="min-w-0">
@@ -205,7 +205,7 @@ export function ScoreCard({ mode, score, onRestart, isSaving, saveStatus, onSave
       <div className="px-5 md:px-7 py-5 md:py-6 space-y-5">
         {/* Main score */}
         <div className="grid gap-4 md:grid-cols-12">
-          <div className="md:col-span-5 flex items-center gap-5 p-4 md:p-5 border border-line rounded-2xl">
+          <div className="md:col-span-5 flex items-center gap-5 p-4 md:p-5 border border-line rounded-xl">
             <ScoreRing value={main} size={104} label={mainLabel} />
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-ink-muted">{mainLabel}</div>
@@ -224,19 +224,19 @@ export function ScoreCard({ mode, score, onRestart, isSaving, saveStatus, onSave
 
           {mode === 'read_aloud' ? (
             <div className="md:col-span-7 grid grid-cols-2 gap-4">
-              <div className="p-4 md:p-5 border border-line rounded-2xl">
+              <div className="p-4 md:p-5 border border-line rounded-xl">
                 <div className="text-[13px] font-semibold text-ink-muted">Unclear words</div>
                 <div className={`text-[28px] font-bold tabular-nums leading-tight ${unclear.length ? 'text-warning' : 'text-success'}`}>{unclear.length}</div>
                 <div className="text-[13px] text-ink-subtle">{unclear.length ? 'practise these below' : 'clear pronunciation'}</div>
               </div>
-              <div className="p-4 md:p-5 border border-line rounded-2xl">
+              <div className="p-4 md:p-5 border border-line rounded-xl">
                 <div className="text-[13px] font-semibold text-ink-muted">Skipped words</div>
                 <div className={`text-[28px] font-bold tabular-nums leading-tight ${skipped.length ? 'text-danger' : 'text-success'}`}>{skipped.length}</div>
                 <div className="text-[13px] text-ink-subtle">{skipped.length ? 'missed while reading' : 'nothing skipped'}</div>
               </div>
             </div>
           ) : (
-            <div className="md:col-span-7 p-4 md:p-5 border border-line rounded-2xl">
+            <div className="md:col-span-7 p-4 md:p-5 border border-line rounded-xl">
               {brown ? <RubricScores score={score} /> : <SubScores items={parts} />}
             </div>
           )}
@@ -265,10 +265,10 @@ export function ScoreCard({ mode, score, onRestart, isSaving, saveStatus, onSave
 
         {/* Feedback */}
         {score.feedback && (
-          <div className="flex gap-3 p-4 md:p-5 rounded-2xl bg-brand-tint">
-            <Lightbulb className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex gap-3 p-4 md:p-5 rounded-xl bg-surface-muted">
+            <Lightbulb className="w-5 h-5 text-ink-muted shrink-0 mt-0.5" aria-hidden="true" />
             <div className="min-w-0">
-              <h4 className="text-[15px] font-semibold text-brand-ink">Feedback</h4>
+              <h4 className="text-[15px] font-semibold text-ink">Feedback</h4>
               <p className="text-[15px] text-ink leading-relaxed whitespace-pre-wrap mt-1">{score.feedback}</p>
             </div>
           </div>
@@ -276,7 +276,7 @@ export function ScoreCard({ mode, score, onRestart, isSaving, saveStatus, onSave
 
         {/* Saving failed: offer another try */}
         {saveStatus === 'error' && onSaveToLeaderboard && (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-danger-tint">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-danger-tint">
             <p className="text-sm text-ink">Your result is shown, but it was not saved to your record yet.</p>
             <Button onClick={onSaveToLeaderboard} loading={isSaving}>Save again</Button>
           </div>
@@ -297,7 +297,7 @@ function SaveState({ isSaving, saveStatus }) {
       </span>
     );
   }
-  return <span className="text-[13px] font-semibold text-brand-ink">Assessment complete</span>;
+  return <span className="text-[13px] font-semibold text-ink-muted">Assessment complete</span>;
 }
 
 export default ScoreCard;

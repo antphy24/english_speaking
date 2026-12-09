@@ -9,7 +9,7 @@ import { AlertCircle } from 'lucide-react';
  */
 export function ErrorPanel({ title, message, note, icon: Icon = AlertCircle, children }) {
   return (
-    <div className="bg-surface border border-line rounded-2xl shadow-card p-6 md:p-8 flex flex-col items-center text-center gap-4 animate-fadeIn" role="alert">
+    <div className="bg-surface border border-line rounded-xl shadow-card p-6 md:p-8 flex flex-col items-center text-center gap-4 animate-fadeIn" role="alert">
       <div className="w-12 h-12 rounded-full bg-danger-tint text-danger flex items-center justify-center">
         <Icon className="w-6 h-6" aria-hidden="true" />
       </div>

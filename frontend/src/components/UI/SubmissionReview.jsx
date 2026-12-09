@@ -148,7 +148,7 @@ export function SubmissionReview({ assessment, apiBase, authClient, onClose, hea
       <div className="relative w-full max-w-2xl bg-surface text-ink border border-line rounded-2xl shadow-pop my-auto">
         <div className="flex items-start justify-between gap-3 px-5 md:px-6 py-4 border-b border-line">
           <div className="min-w-0">
-            <span className="text-[13px] font-semibold text-brand-ink">
+            <span className="text-[13px] font-semibold text-ink-muted">
               {heading}{mode ? ` · ${MODE_TITLES[mode] || mode}` : ''}
             </span>
             <h3 className="text-lg font-bold text-ink truncate">
@@ -177,7 +177,7 @@ export function SubmissionReview({ assessment, apiBase, authClient, onClose, hea
         ) : (
           <div className="px-5 md:px-6 py-5 space-y-6 max-h-[80dvh] md:max-h-[75vh] overflow-y-auto overscroll-contain">
             {/* Score */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4 border border-line rounded-2xl">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4 border border-line rounded-xl">
               <div>
                 <div className="text-4xl font-bold text-ink leading-none tabular-nums">{summary.main}</div>
                 <div className="text-[13px] text-ink-subtle mt-1.5">{summary.caption}</div>

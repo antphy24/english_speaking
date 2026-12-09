@@ -336,7 +336,7 @@ export default function SpeakingTest() {
   if (stage === 'error') {
     return (
       <Shell>
-        <div className="bg-danger-tint rounded-2xl p-5 space-y-3">
+        <div className="bg-danger-tint rounded-xl p-5 space-y-3">
           <p className="text-sm text-danger flex gap-2"><AlertTriangle className="w-5 h-5 shrink-0" />{error}</p>
           <Button variant="secondary" onClick={load}>Try again</Button>
         </div>
@@ -347,7 +347,7 @@ export default function SpeakingTest() {
   if (stage === 'closed') {
     return (
       <Shell>
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-6 md:p-8 text-center space-y-3">
+        <div className="bg-surface border border-line rounded-xl shadow-card p-6 md:p-8 text-center space-y-3">
           <p className="text-[15px] text-ink-muted">This speaking test is not open for you right now. Ask your teacher.</p>
           <Button variant="secondary" onClick={() => navigate('/practice')}>Back</Button>
         </div>
@@ -358,7 +358,7 @@ export default function SpeakingTest() {
   if (stage === 'done') {
     return (
       <Shell>
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-6 md:p-8 text-center space-y-3">
+        <div className="bg-surface border border-line rounded-xl shadow-card p-6 md:p-8 text-center space-y-3">
           <CheckCircle2 className="w-12 h-12 text-success mx-auto" />
           <h2 className="text-xl font-bold text-ink">Thank you!</h2>
           <p className="text-[15px] text-ink-muted">Your answers have been saved. You can close this page now.</p>
@@ -371,7 +371,7 @@ export default function SpeakingTest() {
   if (stage === 'declined') {
     return (
       <Shell>
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-6 md:p-8 space-y-4 text-center">
+        <div className="bg-surface border border-line rounded-xl shadow-card p-6 md:p-8 space-y-4 text-center">
           <p className="text-[15px] text-ink-muted">Kamu memilih tidak setuju, jadi tes tidak dimulai. Beri tahu gurumu.</p>
           <div className="flex justify-center gap-2">
             <Button variant="secondary" onClick={() => setStage('consent')}>Baca lagi</Button>
@@ -386,9 +386,9 @@ export default function SpeakingTest() {
     return (
       <Shell title={info?.title}>
         <Button variant="subtle" size="sm" icon={ArrowLeft} onClick={() => navigate('/practice')} className="mb-3 -ml-2">Kembali</Button>
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 space-y-5">
-          <h2 className="text-lg font-bold text-ink flex items-center gap-2"><ShieldCheck className="w-5 h-5 text-brand-ink" />Persetujuan</h2>
-          <div className="text-[15px] text-ink whitespace-pre-line leading-relaxed max-h-[50vh] overflow-y-auto bg-surface-muted rounded-xl p-4">{info?.consent_text}</div>
+        <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 space-y-5">
+          <h2 className="text-lg font-bold text-ink flex items-center gap-2"><ShieldCheck className="w-5 h-5 text-ink-muted" />Persetujuan</h2>
+          <div className="text-[15px] text-ink whitespace-pre-line leading-relaxed max-h-[50vh] overflow-y-auto bg-surface-muted rounded-[10px] p-4">{info?.consent_text}</div>
           <label className="flex items-start gap-3 text-[15px] text-ink cursor-pointer">
             <input type="checkbox" className="mt-1 w-5 h-5 accent-brand shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             Saya sudah membaca dan memahami penjelasan di atas.
@@ -406,8 +406,8 @@ export default function SpeakingTest() {
   if (stage === 'miccheck') {
     return (
       <Shell title={attempt?.title}>
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 space-y-5">
-          <h2 className="text-lg font-bold text-ink flex items-center gap-2"><Mic className="w-5 h-5 text-brand-ink" />Microphone check</h2>
+        <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 space-y-5">
+          <h2 className="text-lg font-bold text-ink flex items-center gap-2"><Mic className="w-5 h-5 text-ink-muted" />Microphone check</h2>
           <p className="text-[15px] text-ink-muted">Tap the button, allow the microphone, then say "Hello, my name is ..." The green bar should move when you speak.</p>
           {!micReady ? (
             <Button size="lg" fullWidth icon={Mic} onClick={startMic}>Turn on microphone</Button>
@@ -430,7 +430,7 @@ export default function SpeakingTest() {
   if (stage === 'intro') {
     return (
       <Shell title={attempt?.title}>
-        <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 space-y-5">
+        <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 space-y-5">
           <h2 className="text-lg font-bold text-ink">How the test works</h2>
           <p className="text-[15px] text-ink leading-relaxed">{attempt.content.intro}</p>
           <ul className="text-sm text-ink-muted list-disc pl-5 space-y-1.5">
@@ -463,9 +463,9 @@ export default function SpeakingTest() {
       <div className="h-2 w-full bg-line rounded-full overflow-hidden mb-4" role="progressbar" aria-label="Test progress" aria-valuemin={0} aria-valuemax={attempt.total} aria-valuenow={answered}>
         <div className="h-full bg-brand rounded-full transition-[width]" style={{ width: `${(answered / attempt.total) * 100}%` }} />
       </div>
-      <div className="bg-surface border border-line rounded-2xl shadow-card p-5 md:p-7 space-y-5">
+      <div className="bg-surface border border-line rounded-xl shadow-card p-5 md:p-7 space-y-5">
         <div>
-          <div className="text-[13px] font-semibold text-brand-ink">{current.part.title}</div>
+          <div className="text-[13px] font-semibold text-ink-muted">{current.part.title}</div>
           {showPartHeader && current.part.instructions && <p className="text-sm text-ink-muted mt-1">{current.part.instructions}</p>}
         </div>
         {current.part.image_url && (
@@ -474,7 +474,7 @@ export default function SpeakingTest() {
         <p className="text-lg md:text-xl font-semibold text-ink leading-snug">{current.prompt}</p>
 
         {phase === 'reading' && (
-          <p className="text-[15px] text-ink-muted flex items-center gap-2" aria-live="polite"><Volume2 className="w-5 h-5 animate-pulse text-brand-ink" />Listen to the question...</p>
+          <p className="text-[15px] text-ink-muted flex items-center gap-2" aria-live="polite"><Volume2 className="w-5 h-5 animate-pulse text-ink-muted" />Listen to the question...</p>
         )}
 
         {phase === 'waiting' && (
