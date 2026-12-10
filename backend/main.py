@@ -175,8 +175,8 @@ def _service_headers() -> dict:
     }
 
 def _starting_password(school_id: str) -> str:
-    """The first password is the School ID, padded to Supabase's 6-character minimum."""
-    return school_id.ljust(6, '0')
+    """A random first password (see supa.starting_password); never the School ID."""
+    return supa.starting_password()
 
 class StudentEnrollInfo(BaseModel):
     fullName: str
@@ -239,7 +239,8 @@ async def _verify_token(authorization: Optional[str], request: Request):
             raise HTTPException(status_code=401, detail="Session expired or invalid token.")
             
         user_info = response.json()
-        redis_conn.setex(cache_key, 600, json.dumps(user_info)) # Cache for 10 mins
+        # Short cache: a logout, password reset or "must change password" reaches HreFSpeak within a minute.
+        redis_conn.setex(cache_key, 60, json.dumps(user_info))
         return user_info
     except HTTPException as he:
         raise he
@@ -301,6 +302,12 @@ async def _speak_identity(request: Request, auth_id: str) -> dict:
     return ident
 
 
+def _refuse_if_must_change(user_info: dict):
+    """A first password (or one a teacher reset) must be changed before anything else, in every HreF app."""
+    if (user_info.get("app_metadata") or {}).get("must_change_password") is True:
+        raise HTTPException(status_code=403, detail="Change your first password before you continue.")
+
+
 def _forget_identity(auth_id: Optional[str]):
     if auth_id:
         redis_conn.delete(f"speak_ident:{auth_id}", f"teacher_row:{auth_id}")
@@ -316,6 +323,7 @@ async def verify_authenticated(request: Request, authorization: Optional[str] = 
         return user_info
     if (user_info.get("app_metadata") or {}).get("kind") == "scorer":
         return {**user_info, "speak_role": "scorer"}
+    _refuse_if_must_change(user_info)
     auth_id = user_info.get("id")
     ident = await _speak_identity(request, auth_id)
     if ident["role"] in TEACHER_ROLES:
@@ -371,6 +379,7 @@ async def verify_teacher(request: Request, authorization: Optional[str] = Header
     """
     user_info = await _verify_token(authorization, request)
     if SHARED_LOGIN:
+        _refuse_if_must_change(user_info)
         ident = await _speak_identity(request, user_info.get("id"))
         if ident["role"] not in TEACHER_ROLES:
             raise HTTPException(status_code=403, detail="Access denied. This login has no HreFSpeak teacher access.")
@@ -992,13 +1001,25 @@ async def change_my_password(request: Request, body: PasswordChange, authorizati
     _require_shared_login()
     user_info = await _verify_token(authorization, request)
     password = body.password or ""
-    if len(password) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters long.")
-    resp = await request.app.state.http_client.put(
-        f"{SUPABASE_URL}/auth/v1/admin/users/{_require_uuid(user_info.get('id'), 'login')}",
+    # The same rule as the Portal and HreFTrack: the password is shared by every HreF app.
+    if len(password) < 8:
+        raise HTTPException(status_code=400, detail="Use at least 8 characters.")
+    if not (re.search(r"[A-Z]", password) and re.search(r"[a-z]", password) and re.search(r"[0-9]", password)):
+        raise HTTPException(status_code=400, detail="Use upper case, lower case and at least one number.")
+    auth_id = _require_uuid(user_info.get('id'), 'login')
+    client = request.app.state.http_client
+    resp = await client.put(
+        f"{SUPABASE_URL}/auth/v1/admin/users/{auth_id}",
         headers=_service_headers(), json={"password": password, "app_metadata": {"must_change_password": False}})
     if resp.status_code not in (200, 201):
         raise HTTPException(status_code=500, detail="Could not change the password. Please try again.")
+    # HreFTrack keeps its own copy of the flag; clear it too, as the Portal does (no row: nothing happens).
+    try:
+        await client.patch(f"{SUPABASE_URL}/rest/v1/profiles", params={"id": f"eq.{auth_id}"},
+                           headers={**_service_headers(), "Accept-Profile": "track", "Content-Profile": "track"},
+                           json={"needs_password_change": False})
+    except httpx.TransportError:
+        pass
     redis_conn.delete(f"auth_token:{(authorization or '').split(' ')[-1]}")
     return {"success": True}
 

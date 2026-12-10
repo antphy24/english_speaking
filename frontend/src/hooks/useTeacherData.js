@@ -472,7 +472,9 @@ export function useTeacherData(dateFilter = '30days') {
       const result = await response.json();
       setImportResults({
         successCount: result.successCount,
-        failures: result.failures
+        failures: result.failures,
+        // First passwords of the logins made now (random, shown once). Students who already had a login keep theirs.
+        newLogins: (result.successes || []).filter((s) => s.password && !s.existingLogin),
       });
       setBulkStudentsText('');
       loadDashboardData();
@@ -565,7 +567,7 @@ export function useTeacherData(dateFilter = '30days') {
   const handleResetStudentPassword = async (studentId, schoolId, studentName, classId) => {
     const confirmed = await confirm({
       title: 'Reset Password',
-      message: `Reset the HreF password of "${studentName}"? It becomes their NIS (${schoolId}) in every HreF app, and they choose a new one at their next login.`,
+      message: `Reset the HreF password of "${studentName}"? They get a new random password in every HreF app, shown once, and they choose their own at their next login.`,
       confirmLabel: 'Reset Password',
       variant: 'warning',
     });
@@ -601,7 +603,10 @@ export function useTeacherData(dateFilter = '30days') {
         throw new Error(errMsg);
       }
 
-      setActionSuccess(`Password reset successfully for "${studentName}".`);
+      const done = await response.json().catch(() => ({}));
+      setActionSuccess(done.password
+        ? `New password for "${studentName}": ${done.password} (every HreF app). Give it to them on paper; they change it at their next login.`
+        : `Password reset successfully for "${studentName}".`);
     } catch (err) {
       console.error('Reset password failed:', err);
       setActionError(err.message || 'Failed to reset password.');
