@@ -54,6 +54,20 @@ def login_email_of(raw):
     return f"{lid}@{LOGIN_DOMAIN}" if lid else None
 
 
-def starting_password(login_id: str) -> str:
-    """First password of a new login: the ID itself, padded to 6 characters."""
-    return login_id.ljust(6, "0")
+_PW_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+_PW_LOWER = "abcdefghijkmnpqrstuvwxyz"
+_PW_DIGITS = "23456789"
+
+
+def starting_password(login_id: str = "") -> str:
+    """
+    A random first password for a new login, or after a reset: 12 characters without look-alikes, with at least
+    one capital, one small letter and one digit. Never derived from the NIS or NIK, which other people can know.
+    (login_id is ignored; it stays in the signature for the callers.)
+    """
+    import secrets
+    alphabet = _PW_UPPER + _PW_LOWER + _PW_DIGITS
+    while True:
+        pw = "".join(secrets.choice(alphabet) for _ in range(12))
+        if any(c in _PW_UPPER for c in pw) and any(c in _PW_LOWER for c in pw) and any(c in _PW_DIGITS for c in pw):
+            return pw

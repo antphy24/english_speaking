@@ -204,7 +204,7 @@ export function ClassesTab({
                   className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm tabular-nums leading-relaxed"
                 />
                 <p className="text-xs text-ink-subtle italic">
-                  Enter one student per line. They log in with their NIS and their HreF password. Someone new to HreF starts with their NIS as the password.
+                  Enter one student per line. They log in with their NIS and their HreF password. Someone new to HreF gets a random first password, shown here once.
                 </p>
               </div>
 
@@ -222,6 +222,19 @@ export function ClassesTab({
               <div className="p-4 bg-surface border border-line rounded-xl space-y-2 animate-fadeIn text-xs">
                 <h4 className="font-bold text-ink">Import Log:</h4>
                 <p className="text-success font-semibold">&bull; Successfully created {importResults.successCount} accounts.</p>
+                {importResults.newLogins?.length > 0 && (
+                  <div className="space-y-1 mt-2">
+                    <p className="text-ink font-semibold">&bull; New HreF logins ({importResults.newLogins.length}). These first passwords are shown only now: copy or print them for the students.</p>
+                    <table className="w-full text-xs">
+                      <thead><tr className="text-left text-ink-muted"><th className="py-1 pr-2">Name</th><th className="py-1 pr-2">School ID</th><th className="py-1">First password</th></tr></thead>
+                      <tbody>
+                        {importResults.newLogins.map((s) => (
+                          <tr key={s.schoolId}><td className="py-0.5 pr-2">{s.name}</td><td className="py-0.5 pr-2 tabular-nums">{s.schoolId}</td><td className="py-0.5 font-mono">{s.password}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
                 {importResults.failures.length > 0 && (
                   <div className="space-y-1 mt-2">
                     <p className="text-danger font-semibold">&bull; Failed to enroll {importResults.failures.length} student(s):</p>

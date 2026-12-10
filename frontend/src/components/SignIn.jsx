@@ -96,7 +96,8 @@ export function SignIn({ area = 'student' }) {
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
-    if (newPassword.length < 6) { setError('Password must be at least 6 characters long.'); return; }
+    if (newPassword.length < 8) { setError('Use at least 8 characters.'); return; }
+    if (!/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) { setError('Use upper case, lower case and at least one number.'); return; }
     if (newPassword !== confirmPassword) { setError('Passwords do not match.'); return; }
     setBusy(true);
     setError('');
@@ -146,7 +147,7 @@ export function SignIn({ area = 'student' }) {
         </div>
         <form onSubmit={handlePasswordChange} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
           {error && <Alert tone="error">{error}</Alert>}
-          <Field label="New password" hint="At least 6 characters.">
+          <Field label="New password" hint="At least 8 characters, with upper case, lower case and a number.">
             <Input type="password" required autoComplete="new-password" value={newPassword}
                    onChange={(e) => setNewPassword(e.target.value)} />
           </Field>
