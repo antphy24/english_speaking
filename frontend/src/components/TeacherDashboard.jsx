@@ -227,6 +227,8 @@ export function TeacherDashboard() {
                 setActionError={data.setActionError}
                 setImportResults={data.setImportResults}
                 handleUpdateClass={data.handleUpdateClass}
+                schoolClasses={data.schoolClasses}
+                handleLinkSchoolClass={data.handleLinkSchoolClass}
                 handleDeleteClass={data.handleDeleteClass}
                 handleUpdateStudent={data.handleUpdateStudent}
                 handleResetStudentPassword={data.handleResetStudentPassword}

@@ -24,6 +24,8 @@ export function ClassesTab({
   setActionError,
   setImportResults,
   handleUpdateClass,
+  schoolClasses = [],
+  handleLinkSchoolClass,
   handleDeleteClass,
   handleUpdateStudent,
   handleResetStudentPassword,
@@ -185,6 +187,28 @@ export function ClassesTab({
                 </div>
               )}
             </div>
+
+            {/* Link to a school class from the Portal's class list */}
+            {handleLinkSchoolClass && (
+              <div className="rounded-[10px] border border-line p-4 space-y-2">
+                <label htmlFor="school-class" className="text-xs font-bold text-ink-muted block">School class</label>
+                <select
+                  id="school-class"
+                  value={selectedClass.school_class_id || ''}
+                  onChange={e => handleLinkSchoolClass(selectedClass.id, e.target.value || null)}
+                  className="w-full px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-2 focus:ring-brand outline-none"
+                >
+                  <option value="">Not linked (add students by hand)</option>
+                  {schoolClasses.map(c => (
+                    <option key={c.id} value={c.id}>{c.name} ({c.students} students)</option>
+                  ))}
+                </select>
+                <p className="text-xs text-ink-subtle">
+                  Linked: the student list follows that class in HreF Institute. New students are added and students who move
+                  class are hidden here (their results stay).
+                </p>
+              </div>
+            )}
 
             {/* Speaking / preparation times for this class */}
             <TimerSettings selectedClass={selectedClass} handleUpdateClass={handleUpdateClass} />

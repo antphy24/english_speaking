@@ -304,6 +304,34 @@ export function useTeacherData(dateFilter = '30days') {
     }
   };
 
+  // School classes from the Portal's class list (for linking a Speak class to one).
+  const [schoolClasses, setSchoolClasses] = useState([]);
+  useEffect(() => {
+    if (!teacher) return;
+    supabase.schema('core').rpc('class_list').then(({ data, error }) => {
+      if (!error) setSchoolClasses((data || []).filter(c => c.status === 'active'));
+    });
+  }, [teacher]);
+
+  // Link a class to a school class (null: unlink). A linked class's students follow the school class.
+  const handleLinkSchoolClass = async (classId, schoolClassId) => {
+    setActionError('');
+    setActionSuccess('');
+    const { error } = await supabase.rpc('link_school_class', { p_class: classId, p_school_class: schoolClassId });
+    if (error) {
+      setActionError(/link_school_class/.test(error.message || '')
+        ? 'Linking needs a one-time database update first: run supabase/href-school/speak_school_classes.sql in the Supabase SQL Editor.'
+        : error.message || 'Could not link the class.');
+      return;
+    }
+    const update = { school_class_id: schoolClassId };
+    setClassesList(prev => prev.map(c => c.id === classId ? { ...c, ...update } : c));
+    if (selectedClass?.id === classId) setSelectedClass(prev => ({ ...prev, ...update }));
+    const name = schoolClasses.find(c => c.id === schoolClassId)?.name;
+    setActionSuccess(name ? `Linked to ${name}. The student list now follows that class.` : 'Unlinked. The students stay as they are.');
+    loadDashboardData();
+  };
+
   // Update a class
   const handleUpdateClass = async (classId, updates) => {
     setActionError('');
@@ -950,6 +978,8 @@ export function useTeacherData(dateFilter = '30days') {
     // Actions
     handleCreateClass,
     handleUpdateClass,
+    schoolClasses,
+    handleLinkSchoolClass,
     handleDeleteClass,
     handleBulkEnroll,
     handleUnenrollStudent,
