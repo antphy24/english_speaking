@@ -563,54 +563,13 @@ export function useTeacherData(dateFilter = '30days') {
     }
   };
 
-  // Reset student password
+  // Passwords are reset in the Portal (href.institute → Manage people): one login for every HreF app.
+  // eslint-disable-next-line no-unused-vars
   const handleResetStudentPassword = async (studentId, schoolId, studentName, classId) => {
-    const confirmed = await confirm({
-      title: 'Reset Password',
-      message: `Reset the HreF password of "${studentName}"? They get a new random password in every HreF app, shown once, and they choose their own at their next login.`,
-      confirmLabel: 'Reset Password',
-      variant: 'warning',
-    });
-    if (!confirmed) return;
-
     setActionError('');
     setActionSuccess('');
-    
-    const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
-    
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const sessionToken = session?.access_token;
-      
-      if (!sessionToken) throw new Error('Teacher session expired. Please log in again.');
-
-      const response = await fetch(`${API_BASE}/teacher/reset-student-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${sessionToken}`
-        },
-        body: JSON.stringify({ studentId, schoolId, classId })
-      });
-
-      if (!response.ok) {
-        const errText = await response.text();
-        let errMsg = 'Failed to reset password.';
-        try {
-          const parsed = JSON.parse(errText);
-          errMsg = parsed.detail || errMsg;
-        } catch (_) {}
-        throw new Error(errMsg);
-      }
-
-      const done = await response.json().catch(() => ({}));
-      setActionSuccess(done.password
-        ? `New password for "${studentName}": ${done.password} (every HreF app). Give it to them on paper; they change it at their next login.`
-        : `Password reset successfully for "${studentName}".`);
-    } catch (err) {
-      console.error('Reset password failed:', err);
-      setActionError(err.message || 'Failed to reset password.');
-    }
+    window.open(`https://href.institute/admin/people?q=${encodeURIComponent(schoolId || studentName)}`, '_blank', 'noopener');
+    setActionSuccess(`Passwords are reset in the Portal, because the login is shared by every HreF app. "${studentName}" was opened in Manage people (Portal admins only).`);
   };
 
   // Custom materials creation

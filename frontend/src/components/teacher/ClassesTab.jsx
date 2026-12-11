@@ -221,7 +221,7 @@ export function ClassesTab({
             {importResults && (
               <div className="p-4 bg-surface border border-line rounded-xl space-y-2 animate-fadeIn text-xs">
                 <h4 className="font-bold text-ink">Import Log:</h4>
-                <p className="text-success font-semibold">&bull; Successfully created {importResults.successCount} accounts.</p>
+                <p className="text-success font-semibold">&bull; {importResults.successCount} students enrolled.</p>
                 {importResults.newLogins?.length > 0 && (
                   <div className="space-y-1 mt-2">
                     <p className="text-ink font-semibold">&bull; New HreF logins ({importResults.newLogins.length}). These first passwords are shown only now: copy or print them for the students.</p>
@@ -336,7 +336,7 @@ export function ClassesTab({
                               <button
                                 onClick={() => handleResetStudentPassword(student.id, student.school_id, student.full_name, selectedClass.id)}
                                 className="p-1.5 bg-warning-tint hover:bg-warning-tint border border-warning/30 hover:border-warning/30 rounded-[10px] text-warning transition cursor-pointer"
-                                title={`Reset Password for ${student.full_name}`}
+                                title={`Reset ${student.full_name}'s password in the Portal`}
                               >
                                 <Key className="w-3.5 h-3.5" />
                               </button>
