@@ -506,101 +506,70 @@ async def _class_of_teacher(client, class_id: str, teacher_id: str):
     return rows[0] if rows else None
 
 # ---------------------------------------------------------------------------
-# Students on the shared login (href-school). A student is enrolled by their NIS: someone already on the school
-# list keeps their login and password; someone new gets a login whose first password is their NIS (padded to 6).
+# Students on the shared login (href-school). Accounts are made, reset and closed in the Portal
+# (href.institute → Manage people). HreFSpeak only finds people on the school list by their NIS or NIK and gives
+# or takes away its own access, through core.set_access, which checks the rules and logs the change.
 # Removing a student never switches off or deletes the login, because other HreF apps use it too.
 # ---------------------------------------------------------------------------
 
-async def _auth_user_id_by_email(client, email: str) -> Optional[str]:
-    page = 1
-    while page <= 50:
-        resp = await client.get(f"{SUPABASE_URL}/auth/v1/admin/users", headers=_service_headers(),
-                                params={"page": page, "per_page": 1000})
-        if resp.status_code != 200:
-            return None
-        users = (resp.json() or {}).get("users") or []
-        for u in users:
-            if (u.get("email") or "").lower() == email:
-                return u.get("id")
-        if len(users) < 1000:
-            return None
-        page += 1
-    return None
+PORTAL_PEOPLE = "https://href.institute/admin/people"
 
 
 async def _ensure_school_login(client, typed_id: str, name: str, class_name: str, kind: str = "student") -> dict:
-    """{"person", "created", "password", "error"}: the person on the school list with a login, made if needed."""
+    """{"person", "created", "error"}: the person on the school list with a login. Nobody is created here."""
     lid = supa.login_id_of(typed_id)
     if not lid:
         return {"error": "no ID"}
-    core = supa.core_headers(_service_headers(), write=True)
+    core = supa.core_headers(_service_headers())
     resp = await client.get(f"{SUPABASE_URL}/rest/v1/people", headers=core, params={
-        "login_id": f"ilike.{lid}", "select": "id,login_id,full_name,status,auth_user_id"})
+        "login_id": f"eq.{lid}", "select": "id,login_id,full_name,status,auth_user_id"})
     if resp.status_code != 200:
         return {"error": "could not read the school list"}
     person = (resp.json() or [None])[0]
-    if person and person.get("status") == "left school":
+    if not person:
+        return {"error": f"not on the school list: add them in the Portal first ({PORTAL_PEOPLE}/new)"}
+    if person.get("status") != "active":
         return {"person": person, "error": "marked as left school"}
-    if person and person.get("auth_user_id"):
-        return {"person": person, "created": False}
-    if not person and not name:
-        return {"error": "new to the school list: add the name"}
-
-    full_name = (person or {}).get("full_name") or name
-    email = f"{lid}@{supa.LOGIN_DOMAIN}"
-    password = supa.starting_password(lid)
-    created = False
-    made = await client.post(f"{SUPABASE_URL}/auth/v1/admin/users", headers=_service_headers(), json={
-        "email": email, "password": password, "email_confirm": True,
-        "user_metadata": {"full_name": full_name},
-        "app_metadata": {"person_login_id": lid, "kind": kind, "must_change_password": True},
-    })
-    if made.status_code in (200, 201):
-        auth_id = made.json().get("id")
-        created = True
-    else:
-        auth_id = await _auth_user_id_by_email(client, email)
-        if not auth_id:
-            return {"person": person, "error": f"login not created ({made.status_code})"}
-
-    if person:
-        upd = await client.patch(f"{SUPABASE_URL}/rest/v1/people", headers={**core, "Prefer": "return=representation"},
-                                 params={"id": f"eq.{person['id']}"}, json={"auth_user_id": auth_id})
-    else:
-        upd = await client.post(f"{SUPABASE_URL}/rest/v1/people", headers={**core, "Prefer": "return=representation"},
-                                json={"login_id": lid, "id_as_written": typed_id.strip(), "kind": kind,
-                                      "full_name": full_name, "class_or_unit": class_name or "",
-                                      "auth_user_id": auth_id})
-    if upd.status_code not in (200, 201) or not upd.json():
-        return {"person": person, "error": "could not save the school list entry"}
-    return {"person": upd.json()[0], "created": created, "password": password if created else None}
+    if not person.get("auth_user_id"):
+        return {"person": person, "error": "no login yet: add them in the Portal first"}
+    return {"person": person, "created": False}
 
 
-async def _set_speak_access(client, person_id: str, role: Optional[str], only_if_role: Optional[str] = None):
-    """core.app_access for HreFSpeak. A student role never replaces a teacher or admin role."""
-    core = supa.core_headers(_service_headers(), write=True)
-    if role is None:
-        params = {"person_id": f"eq.{person_id}", "app": f"eq.{supa.APP}"}
-        if only_if_role:
-            params["role"] = f"eq.{only_if_role}"
-        await client.delete(f"{SUPABASE_URL}/rest/v1/app_access", headers=core, params=params)
+async def _set_speak_access(client, person_id: str, role: Optional[str], only_if_role: Optional[str] = None,
+                            actor: Optional[str] = None):
+    """core.app_access for HreFSpeak, through core.set_access as the teacher or admin who clicked (actor: their
+    login id). A student role never replaces another role (teacher, admin, learner)."""
+    core = supa.core_headers(_service_headers())
+    resp = await client.get(f"{SUPABASE_URL}/rest/v1/app_access", headers=core, params={
+        "person_id": f"eq.{person_id}", "app": f"eq.{supa.APP}", "select": "role"})
+    current = ((resp.json() or [{}])[0] or {}).get("role") if resp.status_code == 200 else None
+    if role is None and (current is None or (only_if_role and current != only_if_role)):
         return
-    prefer = "resolution=ignore-duplicates" if role == "student" else "resolution=merge-duplicates"
-    await client.post(f"{SUPABASE_URL}/rest/v1/app_access", headers={**core, "Prefer": prefer},
-                      params={"on_conflict": "person_id,app"},
-                      json={"person_id": person_id, "app": supa.APP, "role": role})
+    if role == "student" and current is not None:
+        return
+    if role is not None and current == role:
+        return
+    done = await client.post(f"{SUPABASE_URL}/rest/v1/rpc/set_access",
+                             headers=supa.core_headers(_service_headers(), write=True),
+                             json={"p_person": person_id, "p_app": supa.APP, "p_role": role, "p_actor": actor})
+    if done.status_code not in (200, 204):
+        try:
+            detail = done.json().get("message") or done.text
+        except Exception:
+            detail = done.text
+        raise HTTPException(status_code=403 if done.status_code in (401, 403) else 400, detail=str(detail)[:300])
 
 
-async def _drop_student_access_if_unused(client, person_ids):
+async def _drop_student_access_if_unused(client, person_ids, actor: Optional[str] = None):
     """Takes the student role away from people who are no longer in any HreFSpeak class."""
     for pid in {p for p in person_ids if p}:
         resp = await client.get(f"{SUPABASE_URL}/rest/v1/students", headers=_service_headers(), params={
             "person_id": f"eq.{pid}", "removed_at": "is.null", "select": "id", "limit": 1})
         if resp.status_code == 200 and not resp.json():
-            await _set_speak_access(client, pid, None, only_if_role="student")
+            await _set_speak_access(client, pid, None, only_if_role="student", actor=actor)
 
 
-async def _shared_enroll_one(client, student, class_row) -> dict:
+async def _shared_enroll_one(client, student, class_row, actor: Optional[str] = None) -> dict:
     who = f"{student.fullName} ({student.schoolId})"
     login = await _ensure_school_login(client, student.schoolId, student.fullName.strip(), class_row.get("class_name") or "")
     if login.get("error"):
@@ -621,7 +590,10 @@ async def _shared_enroll_one(client, student, class_row) -> dict:
             "class_id": class_row["id"], "person_id": person["id"], "requires_password_change": False})
     if resp.status_code not in (200, 201, 204):
         return {"success": False, "error": f"{who}: could not add to the class ({resp.status_code})"}
-    await _set_speak_access(client, person["id"], "student")
+    try:
+        await _set_speak_access(client, person["id"], "student", actor=actor)
+    except HTTPException as e:
+        return {"success": False, "error": f"{who}: {e.detail}"}
     _forget_identity(person.get("auth_user_id"))
     return {"success": True, "student": student, "password": login.get("password"),
             "restored": bool(rows), "existingLogin": not login.get("created")}
@@ -679,7 +651,7 @@ async def bulk_enroll(request: Request, bulk_request: BulkEnrollRequest, teacher
     async def limited_enroll(client, student):
         async with semaphore:
             if SHARED_LOGIN:
-                return await _shared_enroll_one(client, student, cls)
+                return await _shared_enroll_one(client, student, cls, actor=teacher.get("id"))
             return await _enroll_student(client, student, bulk_request.classId, class_code, headers)
 
     results = await asyncio.gather(*[limited_enroll(client, s) for s in bulk_request.students])
@@ -731,7 +703,7 @@ async def unenroll_student(request: Request, body: UnenrollRequest, teacher: dic
                                   headers=headers, json={"removed_at": datetime.now(timezone.utc).isoformat()})
         if mark.status_code not in (200, 204):
             raise HTTPException(status_code=500, detail="Could not remove the student. Try again.")
-        await _drop_student_access_if_unused(client, [row.get("person_id")])
+        await _drop_student_access_if_unused(client, [row.get("person_id")], actor=teacher.get("id"))
         person = await _person_auth_id(client, row.get("person_id"))
         _forget_identity((person or {}).get("auth_user_id"))
         return {"success": True, "message": "Student removed from the class. Their results are kept."}
@@ -851,7 +823,7 @@ async def delete_class(request: Request, body: DeleteClassRequest, teacher: dict
 
     if SHARED_LOGIN:
         # Logins are shared by every HreF app: they are never deleted here, only the HreFSpeak role goes.
-        await _drop_student_access_if_unused(client, [s.get("person_id") for s in student_rows])
+        await _drop_student_access_if_unused(client, [s.get("person_id") for s in student_rows], actor=teacher.get("id"))
         return {"success": True, "deletedStudents": len(student_rows)}
 
     # 4. Delete each student's auth account concurrently (best effort cleanup)
@@ -893,18 +865,8 @@ async def reset_student_password(request: Request, body: ResetPasswordRequest, t
     _require_uuid(body.studentId, "student")
     _require_uuid(body.classId, "class")
     if SHARED_LOGIN:
-        # The shared HreF password: it changes in every HreF app, and must be changed again at the next login.
-        row = await _student_in_teachers_class(client, body.studentId, body.classId, teacher_id)
-        person = await _person_auth_id(client, row.get("person_id"))
-        if not person or not person.get("auth_user_id"):
-            raise HTTPException(status_code=404, detail="This student has no HreF login yet.")
-        new_password = supa.starting_password(person["login_id"])
-        upd = await client.put(f"{SUPABASE_URL}/auth/v1/admin/users/{person['auth_user_id']}", headers=headers,
-                               json={"password": new_password, "app_metadata": {"must_change_password": True}})
-        if upd.status_code not in (200, 201):
-            raise HTTPException(status_code=500, detail="Failed to reset the password. Try again.")
-        return {"success": True, "message": "Password reset to their ID. It is their HreF password in every app.",
-                "password": new_password}
+        # The login is shared by every HreF app, so its password is reset in the Portal only.
+        raise HTTPException(status_code=410, detail=f"Passwords are reset in the Portal: {PORTAL_PEOPLE}")
     # 1. Verify the teacher owns this class (same pattern as unenroll-student)
     verify_resp = await client.get(
         f"{SUPABASE_URL}/rest/v1/students?id=eq.{body.studentId}&class_id=eq.{body.classId}&select=id,class:classes!inner(teacher_id)",
@@ -1060,7 +1022,7 @@ async def set_teacher(request: Request, body: TeacherAccess, admin: dict = Depen
             raise HTTPException(status_code=404, detail="Nobody with this ID is on the school list.")
         if people[0].get("auth_user_id") == admin.get("id"):
             raise HTTPException(status_code=400, detail="You cannot take away your own admin access.")
-        await _set_speak_access(client, people[0]["id"], None, only_if_role=None)
+        await _set_speak_access(client, people[0]["id"], None, only_if_role=None, actor=admin.get("id"))
         _forget_identity(people[0].get("auth_user_id"))
         return {"success": True}
     login = await _ensure_school_login(client, body.id, (body.name or "").strip(), "", kind="staff")
@@ -1069,7 +1031,7 @@ async def set_teacher(request: Request, body: TeacherAccess, admin: dict = Depen
     person = login["person"]
     if person.get("auth_user_id") == admin.get("id") and body.role != "admin":
         raise HTTPException(status_code=400, detail="You cannot take away your own admin access.")
-    await _set_speak_access(client, person["id"], body.role)
+    await _set_speak_access(client, person["id"], body.role, actor=admin.get("id"))
     _forget_identity(person.get("auth_user_id"))
     return {"success": True, "password": login.get("password"), "name": person.get("full_name")}
 
