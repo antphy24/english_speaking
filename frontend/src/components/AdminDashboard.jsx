@@ -11,6 +11,7 @@ import { Field, Input, Select } from './UI/Field';
 import { Logo } from './UI/Logo';
 import { StatTile } from './UI/StatTile';
 import Spinner from './UI/Spinner';
+import { portalLoginUrl } from '../utils/portal';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 
@@ -111,7 +112,8 @@ export function AdminDashboard() {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate('/admin/login');
+    // Logged out of every HreF app in this browser: the portal's login.
+    window.location.assign(portalLoginUrl());
   };
 
   if (loading) {

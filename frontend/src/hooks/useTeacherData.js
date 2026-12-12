@@ -4,6 +4,7 @@ import { supabaseTeacher as supabase } from '../utils/supabaseClient';
 import { whoAmI, signOut } from '../utils/me';
 import { useConfirm } from '../components/UI/ConfirmModal';
 import { MATERIAL_TIMER_MODES, compactModeTimers } from '../utils/timerSettings';
+import { portalLoginUrl } from '../utils/portal';
 
 /** Friendlier message when the per-material timer column has not been added to the database yet. */
 const timerColumnHint = (err) => (/timer_settings/.test(err?.message || '')
@@ -265,7 +266,8 @@ export function useTeacherData(dateFilter = '30days') {
     });
     if (confirmed) {
       await signOut();
-      navigate('/teacher/login');
+      // Logged out of every HreF app in this browser: the portal's login.
+      window.location.assign(portalLoginUrl());
     }
   };
 

@@ -7,6 +7,7 @@ import { speakEnglish, stopSpeaking, speechSupported } from '../../utils/speech'
 import useBeforeUnload from '../../hooks/useBeforeUnload';
 import { Button } from '../UI/Button';
 import { Logo } from '../UI/Logo';
+import { goToPortalLogin } from '../../utils/portal';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AUTO_START_SECONDS = 10; // after the question was read, recording starts by itself after this
@@ -135,7 +136,8 @@ export default function SpeakingTest() {
     setStage('loading');
     try {
       const { data: { session } } = await supabaseStudent.auth.getSession();
-      if (!session) { navigate('/student/login'); return; }
+      // Signed out: the portal's login, then back to this test.
+      if (!session) { goToPortalLogin(); return; }
       const tests = await researchRequest(supabaseStudent, '/my-tests');
       const t = tests.find((x) => x.test_id === testId);
       if (!t) { setStage('closed'); return; }
