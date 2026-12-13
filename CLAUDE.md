@@ -47,12 +47,15 @@ Env (names only, never commit values). Frontend: `VITE_SUPABASE_URL`, `VITE_SUPA
 `GEMINI_API_KEY`, `REDIS_URL`, `ALLOWED_ORIGINS`, plus tuning variables (`GROQ_LIMIT*`, `LOCAL_ASR_*`,
 `LOCAL_WHISPER_*`, `RESEARCH_*`, `RECORDINGS_*`, `KEEP_RECORDINGS`).
 
-## Login and access (default branch)
+## Login and access
 
-- One sign-in form, `frontend/src/components/SignIn.jsx`, behind `/login`, `/student/login`, `/teacher/login`
-  and `/admin/login` (`/` goes to `/student/login`). NIS or NIK → `<login_id>@id.href.institute`
-  (`utils/loginId.js`). Signed in elsewhere (Portal or another HreF app): the form is skipped. The session
-  cookie uses `VITE_COOKIE_DOMAIN` (`utils/supabaseClient.js`).
+- No sign-in form except `/scorer/login`: everyone logs in at the Portal. `frontend/src/components/SignIn.jsx`
+  sits behind `/login`, `/student/login`, `/teacher/login` and `/admin/login` (`/` goes to `/student/login`); signed
+  out, it sends people to `https://href.institute/login?next=<page>` (`frontend/src/utils/portal.js`), signed in it
+  routes by role. A signed-out student opening a speaking test comes back to it after login. NIS or NIK →
+  `<login_id>@id.href.institute` (`utils/loginId.js`). The session cookie uses `VITE_COOKIE_DOMAIN`
+  (`utils/supabaseClient.js`).
+- First or reset passwords are changed at the Portal's `/change-password?next=<page>`.
 - Roles: `core.app_access` with app `speak`: `student`, `teacher`, `admin` (and `learner` for staff). The backend
   finds the person in `core.people` and the role with `Accept-Profile: core` (`backend/utils/supa.py`). A
   student has one `speak.students` row per class; the chosen class is sent as `X-Speak-Student`.
@@ -60,13 +63,8 @@ Env (names only, never commit values). Frontend: `VITE_SUPABASE_URL`, `VITE_SUPA
   the school list, `app_metadata.kind = "scorer"`.
 - `SHARED_LOGIN` (backend, true when `SUPABASE_DB_SCHEMA` is not `public`) turns off the old per-app account
   paths: passwords are reset in the Portal, not here.
-
-### Once english_speaking#13 is merged (open on 13 Dec 2026)
-
-No sign-in form except `/scorer/login`: signed out → `https://href.institute/login?next=<page>`, first passwords
-are changed at the Portal, logout lands on the Portal's login, a signed-out student opening a speaking test
-comes back to it after login. New `frontend/src/utils/portal.js`. Logout still uses Supabase's default (global)
-scope. Update this section when it is merged.
+- Logout (`utils/me.js` `signOut`) uses Supabase's default `global` scope (ends the session on every device), then
+  the Portal's login. The other apps except Track sign out this browser only.
 
 ## Rules
 
