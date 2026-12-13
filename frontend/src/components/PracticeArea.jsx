@@ -21,6 +21,7 @@ import AIStatusBadge from './AIStatusBadge';
 import SubmissionReview from './UI/SubmissionReview';
 import StudentTestBanner from './research/StudentTestBanner';
 import { resolveTimers, DEFAULT_TIMERS } from '../utils/timerSettings';
+import { portalLoginUrl } from '../utils/portal';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 
@@ -158,7 +159,8 @@ export function PracticeArea() {
     });
     if (confirmed) {
       await signOut();
-      navigate('/student/login');
+      // Logged out of every HreF app in this browser: the portal's login.
+      window.location.assign(portalLoginUrl());
     }
   };
 
