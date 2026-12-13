@@ -66,5 +66,6 @@ export async function loadMyStudent() {
 
 export async function signOut() {
   chooseStudent(null);
-  await supabase.auth.signOut();
+  // Only this browser: other devices stay logged in (same as HreFClass, HreFCode and HreFAstro).
+  await supabase.auth.signOut({ scope: 'local' });
 }

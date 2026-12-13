@@ -63,8 +63,8 @@ Env (names only, never commit values). Frontend: `VITE_SUPABASE_URL`, `VITE_SUPA
   the school list, `app_metadata.kind = "scorer"`.
 - `SHARED_LOGIN` (backend, true when `SUPABASE_DB_SCHEMA` is not `public`) turns off the old per-app account
   paths: passwords are reset in the Portal, not here.
-- Logout (`utils/me.js` `signOut`) uses Supabase's default `global` scope (ends the session on every device), then
-  the Portal's login. The other apps except Track sign out this browser only.
+- Logout (`utils/me.js` `signOut`) signs out this browser only (`scope: 'local'`, like the other apps), then the
+  Portal's login. Scorers sign out of their own client (`supabaseScorer`) separately.
 
 ## Rules
 
