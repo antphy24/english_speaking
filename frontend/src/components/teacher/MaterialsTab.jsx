@@ -183,7 +183,7 @@ export function MaterialsTab({
         }
         // avoid duplicates if same class is added twice (shouldn't happen but safe)
         if (!groups[key].classes.find(c => c.class_name === m.class?.class_name)) {
-            groups[key].classes.push(m.class || { class_name: 'Unknown Class' });
+            groups[key].classes.push(m.class || { class_name: 'Unknown class' });
         }
         groups[key].materials.push(m);
       }
@@ -246,15 +246,15 @@ export function MaterialsTab({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-fadeIn">
-      {/* Left col: Add Material */}
+      {/* Left col: add a material */}
       <div className="lg:col-span-5 bg-surface border border-line p-6 rounded-xl border border-line space-y-4">
-        <h3 className="font-bold text-base text-ink">Add Class Material</h3>
+        <h3 className="font-bold text-base text-ink">Add a material</h3>
         
         <form onSubmit={handleCreateMaterial} className="space-y-4">
-          {/* Admin Mode Toggle */}
+          {/* Admin: class or global */}
           {teacher?.is_admin && (
             <div className="space-y-1 text-left">
-              <label className="text-xs font-bold text-ink-muted block">Target Type</label>
+              <label className="text-xs font-bold text-ink-muted block">For</label>
               <div className="flex space-x-4">
                 <label className="flex items-center space-x-2 text-xs">
                   <input
@@ -264,7 +264,7 @@ export function MaterialsTab({
                     onChange={() => setMaterialCreationMode('class')}
                     className="text-ink-muted bg-surface-muted border-line"
                   />
-                  <span>Custom Class Material</span>
+                  <span>Some classes</span>
                 </label>
                 <label className="flex items-center space-x-2 text-xs">
                   <input
@@ -274,7 +274,7 @@ export function MaterialsTab({
                     onChange={() => setMaterialCreationMode('global')}
                     className="text-ink-muted bg-surface-muted border-line"
                   />
-                  <span>Global Default Material</span>
+                  <span>Everyone (default material)</span>
                 </label>
               </div>
             </div>
@@ -284,12 +284,12 @@ export function MaterialsTab({
           {materialCreationMode === 'class' ? (
             <div className="space-y-2 text-left">
               <label className="text-xs font-bold text-ink-muted block flex justify-between items-center">
-                <span>Target Classrooms</span>
+                <span>Classes</span>
                 <span className="text-ink-muted lowercase font-normal">{selectedClassesMaterial.length} selected</span>
               </label>
               <div className="max-h-32 overflow-y-auto space-y-1 bg-surface-muted border border-line rounded-xl p-2">
                 {classesList.length === 0 ? (
-                  <div className="text-xs text-ink-subtle p-2">No classes available</div>
+                  <div className="text-xs text-ink-subtle p-2">No classes yet</div>
                 ) : (
                   classesList.map(c => (
                     <label key={c.id} className="flex items-center space-x-2 text-xs text-ink-muted hover:bg-line p-1.5 rounded cursor-pointer transition">
@@ -313,7 +313,7 @@ export function MaterialsTab({
             </div>
           ) : (
             <div className="space-y-1 text-left">
-              <label className="text-xs font-bold text-ink-muted block">Target Grade Level</label>
+              <label className="text-xs font-bold text-ink-muted block">Grade</label>
               <select
                 value={globalGradeLevel}
                 onChange={e => setGlobalGradeLevel(e.target.value)}
@@ -329,7 +329,7 @@ export function MaterialsTab({
 
           {/* Mode selection dropdown */}
           <div className="space-y-1 text-left">
-            <label className="text-xs font-bold text-ink-muted block">Practice Mode</label>
+            <label className="text-xs font-bold text-ink-muted block">Practice mode</label>
             <select
               value={materialMode}
               onChange={e => {
@@ -347,7 +347,7 @@ export function MaterialsTab({
           {/* Title input (Hidden for Conversation mode since it's hardcoded) */}
           {materialMode !== 'conversation' && (
             <div className="space-y-1 text-left animate-fadeIn">
-              <label className="text-xs font-bold text-ink-muted block">Material Title</label>
+              <label className="text-xs font-bold text-ink-muted block">Title</label>
               <input
                 type="text"
                 required
@@ -362,11 +362,11 @@ export function MaterialsTab({
           {/* Content text-area */}
           <div className="space-y-1 text-left">
             <label className="text-xs font-bold text-ink-muted block">
-              {materialMode === 'read_aloud' && 'Paragraph Text (to read aloud)'}
+              {materialMode === 'read_aloud' && 'Paragraph to read aloud'}
               {materialMode === 'qa' && 'Questions (one per line)'}
-              {materialMode === 'conversation' && 'AI Tutor Greeting & Context'}
-              {materialMode === 'debate' && 'Debate Motion Statement'}
-              {materialMode === 'mattering' && 'Motion (first line) + Background (optional)'}
+              {materialMode === 'conversation' && 'AI tutor greeting and topic'}
+              {materialMode === 'debate' && 'Debate motion'}
+              {materialMode === 'mattering' && 'Motion on the first line, background below (optional)'}
             </label>
             <textarea
               required
@@ -375,7 +375,7 @@ export function MaterialsTab({
               onChange={e => setMaterialContent(e.target.value)}
               placeholder={
                 materialMode === 'read_aloud' 
-                  ? "Paste the text you want the student to read aloud..." 
+                  ? "Paste the text for students to read aloud…" 
                   : materialMode === 'qa'
                   ? "What do you usually do after school? Why?\nDescribe a place in your town that visitors should see.\nShould students have homework every day? Give your reasons."
                   : materialMode === 'debate'
@@ -401,7 +401,7 @@ export function MaterialsTab({
             type="submit"
             className="w-full py-2.5 bg-brand hover:bg-brand-hover text-white rounded-[10px] text-xs font-bold shadow-md transition cursor-pointer"
           >
-            Add Material
+            Add material
           </button>
         </form>
       </div>
@@ -487,7 +487,7 @@ export function MaterialsTab({
                         value={editTitle} 
                         onChange={e => setEditTitle(e.target.value)} 
                         className="w-full px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" 
-                        placeholder="Material Title"
+                        placeholder="Title"
                       />
                     )}
                     <textarea
@@ -503,7 +503,7 @@ export function MaterialsTab({
                     {!group.isGlobal && (
                       <div className="space-y-1">
                         <label className="text-xs font-bold text-ink-muted block flex justify-between items-center">
-                          <span>Assigned Classes</span>
+                          <span>Classes</span>
                           <span className="text-ink-muted lowercase font-normal">{editClassIds.length} selected</span>
                         </label>
                         <div className="max-h-28 overflow-y-auto space-y-1 bg-surface border border-line rounded-[10px] p-2">

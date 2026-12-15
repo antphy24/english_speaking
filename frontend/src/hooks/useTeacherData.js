@@ -293,7 +293,7 @@ export function useTeacherData(dateFilter = '30days') {
         
       if (error) throw error;
       
-      setActionSuccess(`Class "${newClassName.trim()}" created successfully! Code: ${newClassCode.trim()} (${newGradeLevel})`);
+      setActionSuccess(`Class "${newClassName.trim()}" created (code ${newClassCode.trim()}, ${newGradeLevel}).`);
       setNewClassName('');
       setNewClassCode('');
       setNewGradeLevel('General');
@@ -302,7 +302,7 @@ export function useTeacherData(dateFilter = '30days') {
       setSelectedClassesMaterial(prev => prev.length > 0 ? prev : [data.id]);
     } catch (err) {
       console.error('Create class failed:', err);
-      setActionError(err.message || 'Failed to create class. Code collision? Try again.');
+      setActionError(err.message || 'Could not create the class. The code may already be in use, so try another.');
     }
   };
 
@@ -349,7 +349,7 @@ export function useTeacherData(dateFilter = '30days') {
         
       if (error) throw error;
       
-      setActionSuccess('timer_settings' in updates ? 'Timers saved. Students get them the next time they open Debate or Mattering.' : 'Class updated successfully!');
+      setActionSuccess('timer_settings' in updates ? 'Timers saved. Students get them the next time they open Debate or Mattering.' : 'Class saved.');
       setClassesList(prev => prev.map(c => c.id === classId ? { ...c, ...updates } : c));
       if (selectedClass?.id === classId) setSelectedClass(prev => ({ ...prev, ...updates }));
     } catch (err) {
@@ -357,7 +357,7 @@ export function useTeacherData(dateFilter = '30days') {
       if ('timer_settings' in updates && /timer_settings/.test(err.message || '')) {
         setActionError('Timer settings need a one-time database update first: run supabase/migrations/20261016_class_timer_settings.sql in the Supabase SQL Editor, then try again.');
       } else {
-        setActionError(err.message || 'Failed to update class.');
+        setActionError(err.message || 'Could not save the class.');
       }
     }
   };
@@ -365,9 +365,9 @@ export function useTeacherData(dateFilter = '30days') {
   // Delete a class
   const handleDeleteClass = async (classId, className) => {
     const confirmed = await confirm({
-      title: 'Delete Class',
-      message: `Delete class "${className}" and its student accounts? This only works for a class where nobody has results yet; a class with results is refused (remove students one by one instead, which keeps their data).`,
-      confirmLabel: 'Delete Class',
+      title: 'Delete class',
+      message: `Delete "${className}" and its student accounts? This works only for a class with no results yet. For a class with results, remove students one by one instead, which keeps their data.`,
+      confirmLabel: 'Delete class',
       variant: 'danger',
     });
     if (!confirmed) return;
@@ -394,7 +394,7 @@ export function useTeacherData(dateFilter = '30days') {
 
       if (!response.ok) {
         const errText = await response.text();
-        let errMsg = 'Failed to delete class.';
+        let errMsg = 'Could not delete the class.';
         try {
           const parsed = JSON.parse(errText);
           errMsg = parsed.detail || errMsg;
@@ -402,7 +402,7 @@ export function useTeacherData(dateFilter = '30days') {
         throw new Error(errMsg);
       }
 
-      setActionSuccess(`Class "${className}" deleted successfully.`);
+      setActionSuccess(`Class "${className}" deleted.`);
       const deletedStudentIds = allStudents.filter(s => s.class_id === classId).map(s => s.id);
       setClassesList(prev => prev.filter(c => c.id !== classId));
       if (selectedClass?.id === classId) setSelectedClass(null);
@@ -413,7 +413,7 @@ export function useTeacherData(dateFilter = '30days') {
       setActivityData(prev => prev.filter(a => a.class_id !== classId));
     } catch (err) {
       console.error('Delete class failed:', err);
-      setActionError(err.message || 'Failed to delete class.');
+      setActionError(err.message || 'Could not delete the class.');
     }
   };
 
@@ -421,11 +421,11 @@ export function useTeacherData(dateFilter = '30days') {
   const handleBulkEnroll = async (e) => {
     e.preventDefault();
     if (!selectedClass) {
-      setActionError('Please select a class first.');
+      setActionError('Pick a class first.');
       return;
     }
     if (!bulkStudentsText.trim()) {
-      setActionError('Pasted list cannot be empty.');
+      setActionError('Paste at least one student.');
       return;
     }
     
@@ -443,7 +443,7 @@ export function useTeacherData(dateFilter = '30days') {
       
       const parts = line.split(',');
       if (parts.length < 2) {
-        setActionError(`Format error: Line "${line}" must be "Name,SchoolID"`);
+        setActionError(`Line "${line}" should read Name,School ID.`);
         setImporting(false);
         return;
       }
@@ -452,7 +452,7 @@ export function useTeacherData(dateFilter = '30days') {
       const schoolId = parts[1].trim();
       
       if (!fullName || !schoolId) {
-        setActionError(`Format error: Name or School ID is missing on line "${line}"`);
+        setActionError(`Line "${line}" is missing a name or School ID.`);
         setImporting(false);
         return;
       }
@@ -461,7 +461,7 @@ export function useTeacherData(dateFilter = '30days') {
     }
 
     if (studentsToImport.length === 0) {
-      setActionError('No valid students to import.');
+      setActionError('No students to add.');
       setImporting(false);
       return;
     }
@@ -491,7 +491,7 @@ export function useTeacherData(dateFilter = '30days') {
       
       if (!response.ok) {
         const errText = await response.text();
-        let errMsg = 'Failed to enroll students via backend.';
+        let errMsg = 'Could not add the students.';
         try {
           const parsed = JSON.parse(errText);
           errMsg = parsed.detail || errMsg;
@@ -510,7 +510,7 @@ export function useTeacherData(dateFilter = '30days') {
       loadDashboardData();
     } catch (err) {
       console.error('Bulk enrollment failed:', err);
-      setActionError(err.message || 'Failed to complete student enrollment.');
+      setActionError(err.message || 'Could not add the students.');
     } finally {
       setImporting(false);
     }
@@ -519,9 +519,9 @@ export function useTeacherData(dateFilter = '30days') {
   // Unenroll a single student from a class
   const handleUnenrollStudent = async (studentId, studentName, classId) => {
     const confirmed = await confirm({
-      title: 'Unenroll Student',
+      title: 'Remove student',
       message: `Remove "${studentName}" from this class? Their login is switched off and they leave the class list. Their results and recordings are kept, and adding the same School ID to this class again brings the account back.`,
-      confirmLabel: 'Remove Student',
+      confirmLabel: 'Remove student',
       variant: 'danger',
     });
     if (!confirmed) return;
@@ -550,7 +550,7 @@ export function useTeacherData(dateFilter = '30days') {
 
       if (!response.ok) {
         const errText = await response.text();
-        let errMsg = 'Failed to unenroll student.';
+        let errMsg = 'Could not remove the student.';
         try {
           const parsed = JSON.parse(errText);
           errMsg = parsed.detail || errMsg;
@@ -565,7 +565,7 @@ export function useTeacherData(dateFilter = '30days') {
       setActionSuccess(`"${studentName}" has been removed from the class. Their results are kept.`);
     } catch (err) {
       console.error('Unenroll failed:', err);
-      setActionError(err.message || 'Failed to unenroll student.');
+      setActionError(err.message || 'Could not remove the student.');
     }
   };
 
@@ -584,12 +584,12 @@ export function useTeacherData(dateFilter = '30days') {
         
       if (error) throw error;
       
-      setActionSuccess('Student updated successfully!');
+      setActionSuccess('Student saved.');
       setAllStudents(prev => prev.map(s => s.id === studentId ? { ...s, ...updates } : s));
       // Optionally update assessments display if needed, but it's tricky with nested fields. Better to just let loadDashboardData catch it on next refresh or just update the main list.
     } catch (err) {
       console.error('Update student failed:', err);
-      setActionError(err.message || 'Failed to update student.');
+      setActionError(err.message || 'Could not save the student.');
     }
   };
 
@@ -606,17 +606,17 @@ export function useTeacherData(dateFilter = '30days') {
   const handleCreateMaterial = async (e) => {
     e.preventDefault();
     if (materialCreationMode === 'class' && selectedClassesMaterial.length === 0) {
-      setActionError('Please select at least one class.');
+      setActionError('Pick at least one class.');
       return;
     }
     if (!materialContent.trim()) {
-      setActionError('Content cannot be empty.');
+      setActionError('Add the material text first.');
       return;
     }
 
     const titleVal = materialMode === 'conversation' ? 'AI Tutor Conversation Greeting' : materialTitle.trim();
     if (!titleVal) {
-      setActionError('Please enter a title.');
+      setActionError('Add a title first.');
       return;
     }
 
@@ -659,9 +659,9 @@ export function useTeacherData(dateFilter = '30days') {
       if (error) throw error;
 
       if (isGlobal) {
-        setActionSuccess(`Global default material added successfully for grade "${globalGradeLevel}"!`);
+        setActionSuccess(`Default material added for ${globalGradeLevel}.`);
       } else {
-        setActionSuccess(`Custom material assigned to ${selectedClassesMaterial.length} class(es) successfully!`);
+        setActionSuccess(`Material added to ${selectedClassesMaterial.length} ${selectedClassesMaterial.length === 1 ? 'class' : 'classes'}.`);
       }
       setMaterialTitle('');
       setMaterialContent('');
@@ -669,7 +669,7 @@ export function useTeacherData(dateFilter = '30days') {
       setCustomMaterials(prev => [...data, ...prev]);
     } catch (err) {
       console.error('Failed to create material:', err);
-      setActionError(timerColumnHint(err) || err.message || 'Failed to create material.');
+      setActionError(timerColumnHint(err) || err.message || 'Could not add the material.');
     }
   };
 
@@ -736,7 +736,7 @@ export function useTeacherData(dateFilter = '30days') {
         }
       }
       
-      setActionSuccess('Material group updated successfully!');
+      setActionSuccess('Material saved.');
       
       // Update local state
       setCustomMaterials(prev => {
@@ -762,15 +762,15 @@ export function useTeacherData(dateFilter = '30days') {
       setMaterialContent('');
     } catch (err) {
       console.error('Update material failed:', err);
-      setActionError(timerColumnHint(err) || err.message || 'Failed to update material.');
+      setActionError(timerColumnHint(err) || err.message || 'Could not save the material.');
     }
   };
 
   // Custom materials deletion
   const handleDeleteMaterialGroup = async (materialIds) => {
     const confirmed = await confirm({
-      title: 'Delete Material',
-      message: 'Are you sure you want to delete this custom material from all assigned classes? This action cannot be undone.',
+      title: 'Delete material',
+      message: 'Delete this material from every class it is assigned to? This cannot be undone.',
       confirmLabel: 'Delete',
       variant: 'danger',
     });
@@ -787,11 +787,11 @@ export function useTeacherData(dateFilter = '30days') {
 
       if (error) throw error;
 
-      setActionSuccess('Material deleted successfully from all classes.');
+      setActionSuccess('Material deleted.');
       setCustomMaterials(prev => prev.filter(m => !materialIds.includes(m.id)));
     } catch (err) {
       console.error('Failed to delete material:', err);
-      setActionError(err.message || 'Failed to delete material.');
+      setActionError(err.message || 'Could not delete the material.');
     }
   };
 
