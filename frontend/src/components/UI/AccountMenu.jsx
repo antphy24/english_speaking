@@ -20,7 +20,7 @@ export function AccountMenu({ name = '', role, changePasswordHref, onSignOut, va
       align={variant === 'badge' ? 'end' : 'start'}
       className={row ? 'w-full min-w-0' : ''}
       triggerLabel={`Account: ${name}`}
-      panelClassName={row ? 'top-auto bottom-full mt-0 mb-2' : variant === 'rail' ? 'top-auto bottom-0 left-full mt-0 ml-3' : ''}
+      placement={row ? 'above' : variant === 'rail' ? 'right' : 'below'}
       triggerClassName={
         row
           ? 'flex w-full min-w-0 items-center gap-2.5 rounded-[10px] p-1.5 text-left transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand'
