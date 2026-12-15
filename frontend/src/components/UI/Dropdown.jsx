@@ -2,9 +2,17 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 /**
  * A small menu: a trigger button and a panel. Closes on an outside click, on Escape and when an item inside is
- * clicked. `panelClassName` places the panel (below the trigger by default).
+ * clicked. `placement` is below (default), above or right of the trigger.
  */
-export function Dropdown({ trigger, triggerLabel, triggerClassName = '', panelClassName = '', className = '', align = 'start', children }) {
+// Where the panel opens. Each is complete on its own: mixing `top-full` with a `top-auto` override does not work,
+// because Tailwind writes top-full later in the stylesheet, so it wins and the panel drops below the trigger.
+const PLACEMENT = {
+  below: 'top-full mt-2',
+  above: 'bottom-full mb-2',
+  right: 'bottom-0 left-full ml-3',
+};
+
+export function Dropdown({ trigger, triggerLabel, triggerClassName = '', panelClassName = '', className = '', align = 'start', placement = 'below', children }) {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const button = useRef(null);
@@ -54,7 +62,9 @@ export function Dropdown({ trigger, triggerLabel, triggerClassName = '', panelCl
         onClick={(e) => {
           if (e.target.closest('a,button')) setOpen(false);
         }}
-        className={`absolute top-full z-50 mt-2 min-w-64 rounded-xl bg-surface p-1.5 shadow-pop border border-line ${align === 'end' ? 'right-0' : 'left-0'} ${panelClassName}`}
+        className={`absolute z-50 min-w-64 rounded-xl bg-surface p-1.5 shadow-pop border border-line ${PLACEMENT[placement] || PLACEMENT.below} ${
+          placement === 'right' ? '' : align === 'end' ? 'right-0' : 'left-0'
+        } ${panelClassName}`}
       >
         {children}
       </div>
