@@ -130,8 +130,8 @@ export function TeacherDashboard({ initialTab = 'today' }) {
 
   const TAB_TITLES = {
     today: 'Today',
-    classes: 'Classes and students',
-    materials: 'Practice materials',
+    classes: 'Classes',
+    materials: 'Materials',
     scores: 'Results',
     activity: 'Activity',
     research: 'Research tests',
@@ -140,11 +140,11 @@ export function TeacherDashboard({ initialTab = 'today' }) {
 
   const TAB_DESCRIPTIONS = {
     today: `${todayLabel()}.`,
-    classes: 'Create classes, share class codes, and add students in bulk.',
-    materials: 'Add your own paragraphs, questions, conversation topics, debate motions and mattering issues.',
-    scores: 'Every saved attempt, with recordings, transcripts and feedback.',
-    activity: 'Active practice time and idle time per student.',
-    research: 'Pretest / posttest speaking tests: consent, one recording per question, AI scoring and blind human scorers.',
+    classes: 'Your classes, their students and their timers.',
+    materials: 'What students read, answer and argue about in each practice mode.',
+    scores: 'Every saved attempt, with its transcript and feedback.',
+    activity: 'How long each student practises, and how much of it is idle.',
+    research: 'Pretest and posttest speaking tests, with AI and blind human scoring.',
     teachers: 'Who can teach in HreFSpeak, and who is an admin.',
   };
 

@@ -45,7 +45,7 @@ export function ScoresTab({
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search student name or School ID..."
+            placeholder="Search name or School ID"
             className="w-full pl-9 pr-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm font-medium"
           />
         </div>
@@ -103,7 +103,7 @@ export function ScoresTab({
             className="flex items-center space-x-1 px-4 py-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-bold rounded-[10px] transition cursor-pointer"
           >
             {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileSpreadsheet className="w-3.5 h-3.5" />}
-            <span>{exporting ? 'Preparing...' : 'Export Excel'}</span>
+            <span>{exporting ? 'Preparing…' : 'Excel'}</span>
           </button>
           {/* Score matrix: students x materials, highest score, colour-coded by pass mark */}
           <div className="flex items-center rounded-xl border border-line bg-surface-muted overflow-hidden">
@@ -125,7 +125,7 @@ export function ScoresTab({
               className="flex items-center space-x-1 px-3 py-2 bg-surface hover:bg-surface-muted border-l border-line disabled:opacity-60 text-ink text-xs font-bold transition cursor-pointer"
             >
               <Grid3x3 className="w-3.5 h-3.5" />
-              <span>Score Matrix</span>
+              <span>Score matrix</span>
             </button>
           </div>
           <button
@@ -144,7 +144,7 @@ export function ScoresTab({
           <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>
             Showing the {allAssessments.length.toLocaleString()} most recent records. There are more in this period -
-            use <strong>Export Excel</strong> to get all of them, or choose a shorter period.
+            use <strong>Excel</strong> to get all of them, or choose a shorter period.
           </span>
         </div>
       )}
@@ -164,9 +164,9 @@ export function ScoresTab({
                   <th className="py-3.5 px-6">Student</th>
                   <th className="py-3.5 px-6">School ID</th>
                   <th className="py-3.5 px-6">Class</th>
-                  <th className="py-3.5 px-6">Material Title</th>
+                  <th className="py-3.5 px-6">Material</th>
                   <th className="py-3.5 px-6">Date</th>
-                  <th className="py-3.5 px-6">Score details</th>
+                  <th className="py-3.5 px-6">Scores</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line text-ink-muted">

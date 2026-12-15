@@ -195,7 +195,7 @@ export function ActivityTab({
           </div>
           <div>
             <div className="text-2xl font-bold text-ink">{formatDuration(stats.totalActive)}</div>
-            <div className="text-sm font-medium text-ink-muted">Total Active Time</div>
+            <div className="text-sm font-medium text-ink-muted">Active time</div>
           </div>
         </div>
         
@@ -205,7 +205,7 @@ export function ActivityTab({
           </div>
           <div>
             <div className="text-2xl font-bold text-ink">{formatDuration(stats.avgActive)}</div>
-            <div className="text-sm font-medium text-ink-muted">Avg Per Student</div>
+            <div className="text-sm font-medium text-ink-muted">Average per student</div>
           </div>
         </div>
 
@@ -215,7 +215,7 @@ export function ActivityTab({
           </div>
           <div>
             <div className="text-2xl font-bold text-ink">{stats.activeThisWeekCount}</div>
-            <div className="text-sm font-medium text-ink-muted">Students Active This Week</div>
+            <div className="text-sm font-medium text-ink-muted">Active this week</div>
           </div>
         </div>
       </div>
@@ -223,13 +223,13 @@ export function ActivityTab({
       {/* Filters */}
       <div className="flex flex-col sm:flex-row justify-between gap-4">
         <div className="flex space-x-4 items-center">
-          <label className="text-xs font-bold text-ink-muted ">Filter by Class</label>
+          <label className="text-xs font-bold text-ink-muted ">Class</label>
           <select
             value={selectedActivityClass}
             onChange={(e) => setSelectedActivityClass(e.target.value)}
             className="px-4 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand min-w-[200px]"
           >
-            <option value="all">All Classes</option>
+            <option value="all">All classes</option>
             {classesList.map(c => (
               <option key={c.id} value={c.id}>{c.class_name}</option>
             ))}
