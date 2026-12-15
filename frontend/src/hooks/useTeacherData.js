@@ -259,9 +259,9 @@ export function useTeacherData(dateFilter = '30days') {
 
   const handleSignOut = async () => {
     const confirmed = await confirm({
-      title: 'Log Out',
-      message: 'Are you sure you want to log out from the teacher portal?',
-      confirmLabel: 'Log Out',
+      title: 'Log out',
+      message: 'Log out of HreFSpeak in this browser?',
+      confirmLabel: 'Log out',
       variant: 'logout',
     });
     if (confirmed) {

@@ -1,45 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Badge } from './UI/Badge';
+import { useAIStatus } from '../hooks/useAIStatus';
 
 const LOOK = {
-  ready: { tone: 'success', label: 'AI ready' },
-  busy: { tone: 'warning', label: 'AI busy' },
-  exhausted: { tone: 'danger', label: 'AI limit reached' },
+  ready: { tone: 'success', label: 'AI ready', dot: 'bg-success' },
+  busy: { tone: 'warning', label: 'AI busy', dot: 'bg-warning' },
+  exhausted: { tone: 'danger', label: 'AI limit reached', dot: 'bg-danger' },
 };
 
 const AIStatusBadge = ({ apiBase }) => {
-  const [status, setStatus] = useState('ready'); // 'ready' | 'busy' | 'exhausted'
-  const [message, setMessage] = useState('AI is ready');
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchStatus = async () => {
-      try {
-        const response = await fetch(`${apiBase}/ai-status`);
-        if (!response.ok) return;
-        const data = await response.json();
-        if (isMounted) {
-          setStatus(data.status);
-          setMessage(data.message);
-        }
-      } catch (error) {
-        console.error('Failed to fetch AI status:', error);
-      }
-    };
-
-    // Initial fetch
-    fetchStatus();
-
-    // Poll every 20 seconds
-    const interval = setInterval(fetchStatus, 20000);
-
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, [apiBase]);
-
+  const { status, message } = useAIStatus(apiBase);
   const look = LOOK[status] || LOOK.ready;
   return (
     <Badge tone={look.tone} dot title={message} aria-label={`${look.label}. ${message || ''}`}>
@@ -47,5 +17,24 @@ const AIStatusBadge = ({ apiBase }) => {
     </Badge>
   );
 };
+
+/** The same state as a quiet sidebar row (a dot alone in the collapsed sidebar). */
+export function AIStatusRow({ apiBase, rail = false }) {
+  const { status, message } = useAIStatus(apiBase);
+  const look = LOOK[status] || LOOK.ready;
+  const label = look.label === 'AI ready' ? 'AI scoring ready' : look.label;
+  return (
+    <div
+      role="status"
+      title={message}
+      className={`flex h-9 items-center text-sm text-ink-muted ${rail ? 'w-10 justify-center' : 'gap-3 px-2.5'}`}
+    >
+      <span aria-hidden="true" className="flex w-[18px] justify-center">
+        <span className={`w-2 h-2 rounded-full ${look.dot}`} />
+      </span>
+      <span className={rail ? 'sr-only' : 'truncate'}>{label}</span>
+    </div>
+  );
+}
 
 export default AIStatusBadge;

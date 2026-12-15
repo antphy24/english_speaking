@@ -13,7 +13,6 @@ const TeacherLogin = lazy(() => import('./components/TeacherLogin'));
 const TeacherDashboard = lazy(() => import('./components/TeacherDashboard'));
 const PracticeArea = lazy(() => import('./components/PracticeArea'));
 const AdminLogin = lazy(() => import('./components/AdminLogin'));
-const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const SpeakingTest = lazy(() => import('./components/research/SpeakingTest'));
 const ScorerLogin = lazy(() => import('./components/research/ScorerLogin'));
 const ScorerDashboard = lazy(() => import('./components/research/ScorerDashboard'));
@@ -52,7 +51,7 @@ export function App() {
               
               {/* Admin login & dashboard */}
               <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/dashboard" element={<TeacherDashboard key="admin" initialTab="teachers" />} />
               
               {/* Redirects */}
               <Route path="/" element={<Navigate to="/student/login" replace />} />

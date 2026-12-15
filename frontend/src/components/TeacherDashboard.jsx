@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
-import { Users, Award, BookOpen, BarChart2, RefreshCw, FlaskConical, Activity, Shield } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { AppShell } from './UI/AppShell';
+import React, { useMemo, useState } from 'react';
+import { Users, Award, BookOpen, RefreshCw, FlaskConical, Activity, Shield, Sun } from 'lucide-react';
+import { SidebarShell } from './UI/SidebarShell';
 import { PageHeader } from './UI/PageHeader';
 import { Button } from './UI/Button';
 import { Select } from './UI/Field';
 import { Alert } from './UI/Alert';
 import Spinner from './UI/Spinner';
+import { AIStatusRow } from './AIStatusBadge';
 import { useTeacherData } from '../hooks/useTeacherData';
-import { OverviewTab } from './teacher/OverviewTab';
+import { TodayTab } from './teacher/TodayTab';
+import { TeachersTab } from './teacher/TeachersTab';
 import { ClassesTab } from './teacher/ClassesTab';
 import { MaterialsTab } from './teacher/MaterialsTab';
 import { ScoresTab } from './teacher/ScoresTab';
@@ -17,6 +18,9 @@ import { ResearchTab } from './research/ResearchTab';
 import SubmissionReview from './UI/SubmissionReview';
 import { supabaseTeacher } from '../utils/supabaseClient';
 import { modeLabel } from '../utils/modes';
+import { portalPasswordUrl } from '../utils/portal';
+import { todayLabel } from '../utils/today';
+import { teacherToday } from '../utils/teacherToday';
 import { integrityLabel, isBrownScore } from './UI/ScoreCard';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
@@ -95,12 +99,22 @@ const formatScoreDetails = (mode, scoreData) => {
   );
 };
 
-export function TeacherDashboard() {
-  const [activeTab, setActiveTab] = useState('overview');
+export function TeacherDashboard({ initialTab = 'today' }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [dateFilter, setDateFilter] = useState('30days');
   const [reviewRecord, setReviewRecord] = useState(null); // score row opened in the review panel
   const data = useTeacherData(dateFilter);
-  const navigate = useNavigate();
+
+  const today = useMemo(
+    () => teacherToday({
+      classesList: data.classesList,
+      allStudents: data.allStudents,
+      allAssessments: data.allAssessments,
+      activityData: data.activityData,
+      schoolClasses: data.schoolClasses,
+    }),
+    [data.classesList, data.allStudents, data.allAssessments, data.activityData, data.schoolClasses],
+  );
 
   if (data.loadingAuth) {
     return (
@@ -110,72 +124,108 @@ export function TeacherDashboard() {
     );
   }
 
+  const isAdmin = !!data.teacher?.is_admin;
+  // The Teachers page is for admins; anyone else who lands on it (an old link) sees Today.
+  const tab = activeTab === 'teachers' && !isAdmin ? 'today' : activeTab;
+
   const TAB_TITLES = {
-    overview: 'Overview',
+    today: 'Today',
     classes: 'Classes and students',
     materials: 'Practice materials',
     scores: 'Results',
     activity: 'Activity',
     research: 'Research tests',
+    teachers: 'Teachers',
   };
 
   const TAB_DESCRIPTIONS = {
-    overview: 'How your classes are doing at a glance.',
+    today: `${todayLabel()}.`,
     classes: 'Create classes, share class codes, and add students in bulk.',
     materials: 'Add your own paragraphs, questions, conversation topics, debate motions and mattering issues.',
     scores: 'Every saved attempt, with recordings, transcripts and feedback.',
     activity: 'Active practice time and idle time per student.',
     research: 'Pretest / posttest speaking tests: consent, one recording per question, AI scoring and blind human scorers.',
+    teachers: 'Who can teach in HreFSpeak, and who is an admin.',
   };
 
-  const NAV = [
-    { key: 'overview', icon: BarChart2, label: 'Overview' },
-    { key: 'classes', icon: Users, label: 'Classes' },
-    { key: 'materials', icon: BookOpen, label: 'Materials' },
-    { key: 'scores', icon: Award, label: 'Results' },
-    { key: 'activity', icon: Activity, label: 'Activity' },
-    { key: 'research', icon: FlaskConical, label: 'Research tests', shortLabel: 'Research', section: 'Research' },
+  const flaggedCount = today.flagged.length;
+  // Daily work first, then the classes and what they practise, then research.
+  const NAV_GROUPS = [
+    {
+      items: [
+        { key: 'today', icon: Sun, label: 'Today' },
+        {
+          key: 'scores',
+          icon: Award,
+          label: 'Results',
+          count: flaggedCount,
+          countLabel: `${flaggedCount} ${flaggedCount === 1 ? 'attempt' : 'attempts'} with an integrity flag this week`,
+        },
+        { key: 'activity', icon: Activity, label: 'Activity' },
+      ],
+    },
+    {
+      label: 'Classes',
+      items: [
+        { key: 'classes', icon: Users, label: 'Classes' },
+        { key: 'materials', icon: BookOpen, label: 'Materials' },
+      ],
+    },
+    { label: 'Research', items: [{ key: 'research', icon: FlaskConical, label: 'Research tests' }] },
   ];
+  const FOOTER_ITEMS = isAdmin ? [{ key: 'teachers', icon: Shield, label: 'Teachers' }] : [];
+
+  const usesDates = tab === 'scores' || tab === 'activity';
+  const usesDashboardData = tab !== 'research' && tab !== 'teachers';
 
   return (
-    <AppShell
-      navItems={NAV}
-      navTitle="Teaching"
-      activeKey={activeTab}
+    <SidebarShell
+      groups={NAV_GROUPS}
+      footerItems={FOOTER_ITEMS}
+      footerNote={({ rail }) => <AIStatusRow apiBase={API_BASE} rail={rail} />}
+      activeKey={tab}
       onSelect={setActiveTab}
-      user={{ name: data.teacher?.full_name, subtitle: 'Teacher' }}
-      onSignOut={data.handleSignOut}
+      home="today"
+      navLabel="Teaching"
+      account={{
+        name: data.teacher?.full_name || 'Teacher',
+        role: isAdmin ? 'Admin' : 'Teacher',
+        changePasswordHref: portalPasswordUrl(`${window.location.origin}/teacher/dashboard`),
+        onSignOut: data.handleSignOut,
+      }}
+      storageKey="hrefspeak-teacher-sidebar"
       maxWidth="max-w-7xl"
     >
       <div className="flex flex-col gap-5 md:gap-7">
         <PageHeader
-          title={TAB_TITLES[activeTab]}
-          description={TAB_DESCRIPTIONS[activeTab]}
+          title={TAB_TITLES[tab]}
+          description={TAB_DESCRIPTIONS[tab]}
           actions={
-            <>
-              {data.teacher?.is_admin && (
-                <Button variant="secondary" icon={Shield} onClick={() => navigate('/admin/dashboard')}>Teachers</Button>
-              )}
-              <Select
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-                aria-label="Time period"
-                className="w-44"
-              >
-                <option value="7days">Last 7 days</option>
-                <option value="30days">Last 30 days</option>
-                <option value="all">All time</option>
-              </Select>
-              <Button
-                variant="secondary"
-                icon={RefreshCw}
-                onClick={data.loadDashboardData}
-                disabled={data.loadingData}
-                aria-label="Refresh"
-                title="Refresh"
-                className={data.loadingData ? '[&>svg]:animate-spin' : ''}
-              />
-            </>
+            usesDashboardData ? (
+              <>
+                {usesDates && (
+                  <Select
+                    value={dateFilter}
+                    onChange={(e) => setDateFilter(e.target.value)}
+                    aria-label="Time period"
+                    className="w-44"
+                  >
+                    <option value="7days">Last 7 days</option>
+                    <option value="30days">Last 30 days</option>
+                    <option value="all">All time</option>
+                  </Select>
+                )}
+                <Button
+                  variant="secondary"
+                  icon={RefreshCw}
+                  onClick={data.loadDashboardData}
+                  disabled={data.loadingData}
+                  aria-label="Refresh"
+                  title="Refresh"
+                  className={data.loadingData ? '[&>svg]:animate-spin' : ''}
+                />
+              </>
+            ) : null
           }
         />
 
@@ -183,9 +233,13 @@ export function TeacherDashboard() {
         {data.actionSuccess && <Alert tone="success" onClose={() => data.setActionSuccess('')}>{data.actionSuccess}</Alert>}
 
         {/* The Research tab loads its own data, so it never waits for the practice dashboard. */}
-        {activeTab === 'research' ? (
+        {tab === 'research' ? (
           <div className="animate-fadeIn">
             <ResearchTab setActionError={data.setActionError} setActionSuccess={data.setActionSuccess} />
+          </div>
+        ) : tab === 'teachers' ? (
+          <div className="animate-fadeIn">
+            <TeachersTab />
           </div>
         ) : data.loadingData && data.classesList.length === 0 ? (
           <div className="py-20 flex justify-center">
@@ -193,18 +247,18 @@ export function TeacherDashboard() {
           </div>
         ) : (
           <div className="animate-fadeIn">
-            {activeTab === 'overview' && (
-              <OverviewTab
-                assessmentsCapped={data.assessmentsCapped}
+            {tab === 'today' && (
+              <TodayTab
+                today={today}
                 classesList={data.classesList}
-                allStudents={data.allStudents}
                 allAssessments={data.allAssessments}
-                activityData={data.activityData}
                 formatScoreDetails={formatScoreDetails}
+                onOpen={setActiveTab}
+                onReview={setReviewRecord}
               />
             )}
 
-            {activeTab === 'classes' && (
+            {tab === 'classes' && (
               <ClassesTab
                 classesList={data.classesList}
                 selectedClass={data.selectedClass}
@@ -235,7 +289,7 @@ export function TeacherDashboard() {
               />
             )}
 
-            {activeTab === 'materials' && (
+            {tab === 'materials' && (
               <MaterialsTab
                 teacher={data.teacher}
                 classesList={data.classesList}
@@ -262,7 +316,7 @@ export function TeacherDashboard() {
               />
             )}
 
-            {activeTab === 'scores' && (
+            {tab === 'scores' && (
               <ScoresTab
                 allAssessments={data.allAssessments}
                 classesList={data.classesList}
@@ -289,7 +343,7 @@ export function TeacherDashboard() {
               />
             )}
 
-            {activeTab === 'activity' && (
+            {tab === 'activity' && (
               <ActivityTab
                 classesList={data.classesList}
                 allStudents={data.allStudents}
@@ -312,7 +366,7 @@ export function TeacherDashboard() {
           onClose={() => setReviewRecord(null)}
         />
       )}
-    </AppShell>
+    </SidebarShell>
   );
 }
 export default TeacherDashboard;
