@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 // Light is the default. The choice is remembered on this device only.
 // index.html applies a saved "dark" choice before the page paints.
@@ -21,14 +21,17 @@ export function applyTheme(theme) {
   }
 }
 
+// Every toggle on the page follows the class on <html>, so two toggles (top bar and sidebar) never disagree.
+function subscribe(onChange) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  return () => observer.disconnect();
+}
+const readTheme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+
 /** `const [theme, toggleTheme] = useTheme();` */
 export function useTheme() {
-  const [theme, setTheme] = useState(getTheme);
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
-
-  const toggle = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
+  const theme = useSyncExternalStore(subscribe, readTheme, () => 'light');
+  const toggle = useCallback(() => applyTheme(readTheme() === 'dark' ? 'light' : 'dark'), []);
   return [theme, toggle];
 }

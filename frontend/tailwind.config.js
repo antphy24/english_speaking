@@ -54,6 +54,8 @@ export default {
           tint: token('danger-tint'),
         },
       },
+      // A bare `border` uses the theme's line colour (light and dark), never Tailwind's default grey.
+      borderColor: { DEFAULT: token('line') },
       boxShadow: {
         card: '0 1px 2px rgb(16 24 40 / 0.04)',
         pop: '0 12px 32px rgb(16 24 40 / 0.14)',
