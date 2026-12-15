@@ -118,7 +118,8 @@ function SidebarBody({ groups, footerItems, footerNote, activeKey, onSelect, hom
         </div>
       )}
 
-      <nav aria-label={navLabel} className={`flex-1 px-3 pb-3 ${rail ? 'flex flex-col items-center' : 'overflow-y-auto'}`}>
+      {/* min-h-0 lets the list shrink and scroll, so the account row at the foot always stays on screen. */}
+      <nav aria-label={navLabel} className={`min-h-0 flex-1 px-3 pb-3 ${rail ? 'flex flex-col items-center' : 'overflow-y-auto'}`}>
         {groups.map((group, i) => (
           <div key={group.label || 'main'} className={rail ? 'flex flex-col items-center' : ''}>
             {i > 0 ? (
