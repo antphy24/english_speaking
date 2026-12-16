@@ -9,5 +9,4 @@ export { PageHeader } from './PageHeader';
 export { EmptyState } from './EmptyState';
 export { StatTile } from './StatTile';
 export { Logo } from './Logo';
-export { AppShell } from './AppShell';
 export { ToastProvider, useToast } from './Toast';

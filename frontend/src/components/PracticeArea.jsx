@@ -8,8 +8,8 @@ import ModeConversation from './ModeConversation';
 import ModeDebate from './ModeDebate';
 import ModeMattering from './ModeMattering';
 import Leaderboard from './Leaderboard';
-import { BookOpen, HelpCircle, MessageSquare, Award, Gavel, Lightbulb, History } from 'lucide-react';
-import { AppShell } from './UI/AppShell';
+import { BookOpen, HelpCircle, MessageSquare, Award, Gavel, Lightbulb, History, Sun } from 'lucide-react';
+import { SidebarShell } from './UI/SidebarShell';
 import { PageHeader } from './UI/PageHeader';
 import { Button } from './UI/Button';
 import { useToast } from './UI/Toast';
@@ -17,31 +17,54 @@ import Spinner from './UI/Spinner';
 import { useConfirm } from './UI/ConfirmModal';
 import useActivityTracker from '../hooks/useActivityTracker';
 import useBeforeUnload from '../hooks/useBeforeUnload';
-import AIStatusBadge from './AIStatusBadge';
+import { AIStatusRow } from './AIStatusBadge';
 import SubmissionReview from './UI/SubmissionReview';
 import StudentTestBanner from './research/StudentTestBanner';
 import { resolveTimers, DEFAULT_TIMERS } from '../utils/timerSettings';
-import { portalLoginUrl } from '../utils/portal';
+import { portalLoginUrl, portalPasswordUrl } from '../utils/portal';
+import { todayLabel } from '../utils/today';
+import { TodayTab } from './student/TodayTab';
+import { ClassSwitcher } from './student/ClassSwitcher';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 
-const NAV_ITEMS = [
-  { key: 'read_aloud', label: 'Read Aloud', icon: BookOpen },
-  { key: 'qa', label: 'Q&A', icon: HelpCircle },
-  { key: 'conversation', label: 'Conversation', icon: MessageSquare },
-  { key: 'debate', label: 'Debate', icon: Gavel },
-  { key: 'mattering', label: 'Mattering', icon: Lightbulb },
-  { key: 'leaderboard', label: 'Leaderboard', icon: Award, section: 'Progress' },
+const MODE_ICONS = {
+  read_aloud: BookOpen,
+  qa: HelpCircle,
+  conversation: MessageSquare,
+  debate: Gavel,
+  mattering: Lightbulb,
+};
+
+// Today first, then the five practice modes, then progress.
+const NAV_GROUPS = [
+  { items: [{ key: 'today', label: 'Today', icon: Sun }] },
+  {
+    label: 'Practice',
+    items: [
+      { key: 'read_aloud', label: 'Read Aloud', icon: BookOpen },
+      { key: 'qa', label: 'Q&A', icon: HelpCircle },
+      { key: 'conversation', label: 'Conversation', icon: MessageSquare },
+      { key: 'debate', label: 'Debate', icon: Gavel },
+      { key: 'mattering', label: 'Mattering', icon: Lightbulb },
+    ],
+  },
+  { label: 'Progress', items: [{ key: 'leaderboard', label: 'Leaderboard', icon: Award }] },
 ];
 
 const PAGE_INFO = {
-  read_aloud: { title: 'Read Aloud', description: 'Choose a paragraph, read it aloud, and get your accuracy score with feedback.' },
-  qa: { title: 'Q&A', description: 'Answer a set of questions out loud, one after another. Scored on pronunciation, fluency, vocabulary, grammar and comprehension (1-5 each).' },
+  read_aloud: { title: 'Read Aloud', description: 'Read a paragraph aloud and get your accuracy score.' },
+  qa: { title: 'Q&A', description: 'Answer questions out loud, one after another.' },
   conversation: { title: 'Conversation', description: 'Talk with an AI partner, then get a score for the whole conversation.' },
-  debate: { title: 'Debate', description: 'Prepare a case, deliver your speech, and get feedback like a debate adjudicator would give.' },
-  mattering: { title: 'Mattering', description: 'Break an issue down, deliver one argument, then rebut the other side. Scored on the debate speaker scale.' },
+  debate: { title: 'Debate', description: 'Prepare a case, give your speech and get feedback.' },
+  mattering: { title: 'Mattering', description: 'Make one argument, then answer the other side.' },
   leaderboard: { title: 'Leaderboard', description: 'Your saved scores and how your class is doing.' },
 };
+
+const MODE_BLURBS = Object.fromEntries(Object.keys(MODE_ICONS).map((mode) => [mode, PAGE_INFO[mode].description]));
+
+// Pages that are not a practice session: no activity tracking and no warning on leaving.
+const NOT_PRACTICE = ['today', 'leaderboard'];
 
 export function PracticeArea() {
   const navigate = useNavigate();
@@ -49,8 +72,9 @@ export function PracticeArea() {
   const toast = useToast();
 
   const [student, setStudent] = useState(null);
+  const [classes, setClasses] = useState([]);
   const [loadingAuth, setLoadingAuth] = useState(true);
-  const [activeTab, setActiveTab] = useState('read_aloud'); // 'read_aloud' | 'qa' | 'conversation' | 'debate' | 'mattering' | 'leaderboard'
+  const [activeTab, setActiveTab] = useState('today'); // 'today' | 'read_aloud' | 'qa' | 'conversation' | 'debate' | 'mattering' | 'leaderboard'
   const [customMaterials, setCustomMaterials] = useState([]);
   const [timers, setTimers] = useState(DEFAULT_TIMERS); // Debate times set by the teacher for this class (Q&A / Mattering times come with each material)
 
@@ -68,7 +92,7 @@ export function PracticeArea() {
   const { activeSeconds, idleSeconds, isActive } = useActivityTracker({
     studentId: student?.id,
     classId: student?.class_id,
-    activeMode: activeTab === 'leaderboard' ? null : activeTab
+    activeMode: NOT_PRACTICE.includes(activeTab) ? null : activeTab
   });
 
   useEffect(() => {
@@ -76,7 +100,7 @@ export function PracticeArea() {
     sessionStartTimeRef.current = Date.now();
   }, [activeTab, loadingAuth]);
 
-  const shouldWarnOnUnload = activeTab !== 'leaderboard';
+  const shouldWarnOnUnload = !NOT_PRACTICE.includes(activeTab);
   useBeforeUnload(shouldWarnOnUnload, "You have an active practice session. Are you sure you want to leave?");
 
   const readAloudMaterials = useMemo(() => customMaterials.filter(m => m.mode === 'read_aloud'), [customMaterials]);
@@ -96,8 +120,9 @@ export function PracticeArea() {
 
       // The signed-in person's class row (shared HreF login: one row per class, the picked one is remembered)
       let profile = null;
+      let allClasses = [];
       try {
-        ({ student: profile } = await loadMyStudent());
+        ({ student: profile, all: allClasses } = await loadMyStudent());
       } catch (error) {
         console.error('Could not load the student profile:', error);
       }
@@ -108,6 +133,7 @@ export function PracticeArea() {
       }
 
       setStudent(profile);
+      setClasses(allClasses);
 
       // Fetch custom class practice materials
       try {
@@ -152,14 +178,14 @@ export function PracticeArea() {
 
   const handleSignOut = async () => {
     const confirmed = await confirm({
-      title: 'Sign Out',
-      message: 'Sign out of your practice session?',
-      confirmLabel: 'Sign Out',
+      title: 'Log out',
+      message: 'Log out of HreFSpeak in this browser?',
+      confirmLabel: 'Log out',
       variant: 'logout',
     });
     if (confirmed) {
       await signOut();
-      // Logged out of every HreF app in this browser: the portal's login.
+      // Logged out of HreFSpeak in this browser (other HreF apps keep their session): the portal's login.
       window.location.assign(portalLoginUrl());
     }
   };
@@ -252,39 +278,54 @@ export function PracticeArea() {
     );
   }
 
-  const page = PAGE_INFO[activeTab] || PAGE_INFO.read_aloud;
+  const firstName = (student?.full_name || '').trim().split(/\s+/)[0];
+  const page =
+    activeTab === 'today'
+      ? { title: 'Today', description: firstName ? `${todayLabel()}. Good to see you, ${firstName}.` : `${todayLabel()}.` }
+      : PAGE_INFO[activeTab] || PAGE_INFO.read_aloud;
+  const isMode = !NOT_PRACTICE.includes(activeTab);
+  const openTab = (key) => {
+    setActiveTab(key);
+    setSaveStatus('');
+  };
 
   return (
-    <AppShell
-      navItems={NAV_ITEMS}
-      navTitle="Practice"
+    <SidebarShell
+      groups={NAV_GROUPS}
+      footerNote={({ rail }) => (
+        <>
+          <ClassSwitcher student={student} classes={classes} rail={rail} />
+          <AIStatusRow apiBase={API_BASE} rail={rail} />
+        </>
+      )}
       activeKey={activeTab}
-      onSelect={(key) => {
-        setActiveTab(key);
-        setSaveStatus('');
+      onSelect={openTab}
+      home="today"
+      navLabel="Practice"
+      account={{
+        name: student?.full_name || 'Student',
+        role: 'Student',
+        changePasswordHref: portalPasswordUrl(`${window.location.origin}/practice`),
+        onSignOut: handleSignOut,
       }}
-      user={{ name: student?.full_name, subtitle: student?.class?.class_name || 'Classroom' }}
-      onSignOut={handleSignOut}
+      storageKey="hrefspeak-student-sidebar"
     >
       <div className="flex flex-col gap-5 md:gap-7">
         <PageHeader
           title={page.title}
           description={page.description}
           actions={
-            <>
-              <AIStatusBadge apiBase={API_BASE} />
-              {activeTab !== 'leaderboard' && (
-                <Button
-                  variant="secondary"
-                  icon={History}
-                  loading={loadingLast}
-                  onClick={openLastSubmission}
-                  title="Listen to your latest recording for this mode and see its transcript, score and feedback"
-                >
-                  My last submission
-                </Button>
-              )}
-            </>
+            isMode && (
+              <Button
+                variant="secondary"
+                icon={History}
+                loading={loadingLast}
+                onClick={openLastSubmission}
+                title="Listen to your latest recording for this mode and see its transcript, score and feedback"
+              >
+                My last submission
+              </Button>
+            )
           }
         />
 
@@ -292,6 +333,9 @@ export function PracticeArea() {
 
         {/* Tab Components */}
         <div key={activeTab} className="animate-fadeIn">
+          {activeTab === 'today' && (
+            <TodayTab student={student} modeIcons={MODE_ICONS} modeBlurbs={MODE_BLURBS} onOpen={openTab} />
+          )}
           {activeTab === 'read_aloud' && (
             <ModeReadAloud
               studentName={student.full_name}
@@ -362,7 +406,7 @@ export function PracticeArea() {
           onClose={() => setLastSubmission(null)}
         />
       )}
-    </AppShell>
+    </SidebarShell>
   );
 }
 export default PracticeArea;
