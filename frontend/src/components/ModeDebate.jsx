@@ -83,7 +83,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
 
   const handleStartCaseBuilding = () => {
     if (!motion) {
-      alert("Please select or type a motion first.");
+      alert("Choose or type a motion first.");
       return;
     }
     setStep('case_building');
@@ -133,7 +133,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
   const showError = (err) => {
     if (err?.cancelled) return; // component unmounted; it will resume later
     console.error(err);
-    setErrorMessage(err?.message || "Error processing your speech. Please try again.");
+    setErrorMessage(err?.message || "Your speech could not be scored. Please try again.");
     setStep('error');
   };
 
@@ -306,7 +306,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
     return (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 animate-fadeIn">
         <PinnedBar time={formatTime(timer)}>
-          <Button size="sm" fullWidth icon={Mic} onClick={handleSkipToSpeech}>I'm ready - speak</Button>
+          <Button size="sm" fullWidth icon={Mic} onClick={handleSkipToSpeech}>Start my speech</Button>
         </PinnedBar>
 
         <aside className="lg:col-span-1">
@@ -319,7 +319,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
             </div>
             {motionCard}
             <Button fullWidth icon={Mic} onClick={handleSkipToSpeech} className="hidden lg:inline-flex">
-              I'm ready - start my speech
+              I'm ready, start my speech
             </Button>
           </div>
         </aside>
@@ -375,9 +375,9 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
           <div className="bg-surface border border-line rounded-xl p-5">
             <h3 className="text-sm font-semibold text-ink">How you are scored</h3>
             <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
-              <li><strong className="text-ink">Matter (40%)</strong> - logic, structure, depth</li>
-              <li><strong className="text-ink">Manner (40%)</strong> - fluency, vocabulary, delivery</li>
-              <li><strong className="text-ink">Method (20%)</strong> - signposting, time management</li>
+              <li><strong className="text-ink">Matter (40%)</strong>: logic, structure, depth</li>
+              <li><strong className="text-ink">Manner (40%)</strong>: fluency, vocabulary, delivery</li>
+              <li><strong className="text-ink">Method (20%)</strong>: signposting, time management</li>
             </ul>
           </div>
         </aside>
@@ -404,7 +404,7 @@ export default function ModeDebate({ studentName, apiBase, onSaveScore, getSessi
         icon={AlertTriangle}
         title={submission.progress?.retryable ? 'Not finished yet' : 'Something went wrong'}
         message={errorMessage}
-        note={submission.progress?.retryable ? 'Your speech is saved. Tap Retry - you do not need to deliver it again.' : undefined}
+        note={submission.progress?.retryable ? 'Your speech is saved, so you do not need to give it again. Tap Retry.' : undefined}
       >
         {submission.progress?.retryable && submission.hasRecording() && (
           <Button onClick={handleRetry}>Retry</Button>

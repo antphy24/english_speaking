@@ -22,7 +22,7 @@ function headline(progress) {
     case 'grading':
       return 'Checking your answer...';
     case 'waiting':
-      return 'The AI is busy - you are still in line';
+      return 'The AI is busy. You are still in line.';
     default:
       return progress.message || 'Processing...';
   }
@@ -99,14 +99,14 @@ export function SubmissionProgress({ progress, transcriptLabel = 'What you said'
         )}
         {progress?.offline && (
           <p className="mt-4 text-sm text-warning flex items-center gap-2">
-            <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" /> Connection problem - retrying automatically.
+            <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" /> Connection problem. Trying again automatically.
           </p>
         )}
 
         <p className="mt-5 pt-4 border-t border-line text-[13px] text-ink-muted flex items-start gap-2">
           <ShieldCheck className="w-4 h-4 text-success shrink-0 mt-px" aria-hidden="true" />
           <span>
-            Your recording is saved. Please wait - even if it takes several minutes you will get your result.
+            Your recording is saved. Please wait: you will get your result, even if it takes a few minutes.
             If the page is refreshed, it continues where it left off.
           </span>
         </p>

@@ -131,8 +131,8 @@ export function SubmissionReview({ assessment, apiBase, authClient, onClose, hea
   let audioNote = '';
   if (!loading && clips.length === 0) {
     if (loadError) audioNote = loadError;
-    else if (mode === 'conversation') audioNote = 'Recordings are not kept for Conversation - the full conversation is below.';
-    else if (hadAudio) audioNote = 'The recording for this attempt is no longer available - only the most recent one per mode is kept.';
+    else if (mode === 'conversation') audioNote = 'Recordings are not kept for Conversation. The full conversation is below.';
+    else if (hadAudio) audioNote = 'The recording for this attempt is no longer available. Only the latest recording of each mode is kept.';
     else audioNote = 'No recording was stored for this attempt.';
   }
 

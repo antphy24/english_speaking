@@ -264,7 +264,7 @@ export function PracticeArea() {
     } catch (err) {
       console.error('Failed to log score to database:', err);
       setSaveStatus('error');
-      toast.error(`Your result is shown, but saving it failed. Please sign out and sign in again, then press Save again. (${err.message || JSON.stringify(err)})`, { duration: 0 });
+      toast.error(`Your result is shown, but it was not saved. Log out and log in again, then press Save again. (${err.message || JSON.stringify(err)})`, { duration: 0 });
     } finally {
       setIsSaving(false);
     }

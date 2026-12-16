@@ -247,7 +247,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
       });
       await showResult(view);
     } catch (err) {
-      fail('grading', err, 'An error occurred during adjudication.');
+      fail('grading', err, 'Your argument could not be scored. Please try again.');
     }
   };
 
@@ -268,7 +268,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
         const view = await pending.promise;
         if (!cancelled) await showResult(view);
       } catch (err) {
-        if (!cancelled) fail('grading', err, 'An error occurred during adjudication.');
+        if (!cancelled) fail('grading', err, 'Your argument could not be scored. Please try again.');
       }
     })();
     return () => { cancelled = true; };
@@ -341,7 +341,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
   const processRecording = async (blob) => {
     const which = recordingForRef.current;
     if (blob.size < 2000) {
-      fail(which, null, 'The recording was too short. Please speak for at least a few seconds.');
+      fail(which, null, 'The recording was too short. Speak for at least a few seconds.');
       return;
     }
     setWorking('transcribe');
@@ -421,7 +421,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
         if (grader.hasRecording()) await showResult(await grader.retry());
         else await runGrading();
       } catch (err) {
-        fail('grading', err, 'An error occurred during adjudication.');
+        fail('grading', err, 'Your argument could not be scored. Please try again.');
       }
     } else {
       // continue the same recording from where it stopped
@@ -499,7 +499,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
     </section>
   );
 
-  const overtimeNote = (limit) => `Time is up - finish your sentence (stops in ${Math.max(0, limit + GRACE_SECONDS - recordingTime)}s).`;
+  const overtimeNote = (limit) => `Time is up. Finish your sentence (stops in ${Math.max(0, limit + GRACE_SECONDS - recordingTime)}s).`;
 
   // Phones/tablets: the same timer and record button, pinned to the top of the screen
   const pinnedRecorder = (which, limit, label, note = '') => {
@@ -624,7 +624,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
               </span>
               <div className="mt-1 text-[44px] font-bold tabular-nums text-ink leading-none">{formatTime(timer)}</div>
             </div>
-            <Button fullWidth icon={Mic} onClick={handleGoToArgument}>I'm ready - deliver my argument</Button>
+            <Button fullWidth icon={Mic} onClick={handleGoToArgument}>I'm ready, start my argument</Button>
           </div>
           {issuePanel}
         </aside>
@@ -648,7 +648,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
             </div>
           ))}
           <p className="text-[13px] text-ink-subtle">
-            Your notes stay visible while you speak. They are not scored - only your speech is.
+            Your notes stay on screen while you speak. Only your speech is scored, not your notes.
           </p>
         </section>
       </div>
@@ -682,7 +682,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
           <div className="bg-surface border border-line rounded-xl shadow-card py-6">
             <Spinner message="The other side is preparing a counter-argument..." />
             {sparringBusy && (
-              <p className="text-sm text-warning text-center -mt-2 pb-2">The AI is busy right now - still trying, please wait.</p>
+              <p className="text-sm text-warning text-center -mt-2 pb-2">The AI is busy right now. Still trying, please wait.</p>
             )}
           </div>
         ) : (
@@ -762,7 +762,7 @@ export default function ModeMattering({ apiBase, onSaveScore, getSessionSeconds,
         icon={AlertTriangle}
         title={retryable ? 'Not finished yet' : 'Something went wrong'}
         message={errorMessage}
-        note={retryable && errorType !== 'mic' ? 'Your work so far is kept. Tap Retry - you do not need to speak again.' : undefined}
+        note={retryable && errorType !== 'mic' ? 'Your work so far is saved, so you do not need to speak again. Tap Retry.' : undefined}
       >
         {retryable && <Button onClick={handleRetry}>Retry</Button>}
         {(errorType === 'argument' || errorType === 'rebuttal' || (errorType === 'mic' && d.motion)) && (
