@@ -32,8 +32,8 @@ function friendlyError(err) {
   const apple = isAppleMobile();
   if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
     return apple
-      ? 'Microphone is blocked. Tap the "aA" (or page settings) icon in the Safari address bar > Website Settings > Microphone > Allow, then try again. Also check Settings > Apps > Safari > Microphone.'
-      : 'Microphone is blocked. Allow microphone access for this site in your browser settings, then try again.';
+      ? 'The microphone is blocked. Tap the "aA" (or page settings) icon in the Safari address bar > Website Settings > Microphone > Allow, then try again. Also check Settings > Apps > Safari > Microphone.'
+      : 'The microphone is blocked. Allow the microphone for this site in your browser settings, then try again.';
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
     return 'No microphone was found on this device.';
@@ -41,7 +41,7 @@ function friendlyError(err) {
   if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
     return 'The microphone is being used by another app (for example a call). Close it and try again.';
   }
-  return err?.message || 'Microphone access denied or audio device not found.';
+  return err?.message || 'The microphone could not be used. Check that it is connected and allowed for this site.';
 }
 
 export function useMediaRecorder() {

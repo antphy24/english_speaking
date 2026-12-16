@@ -38,7 +38,7 @@ function useMic() {
   const open = useCallback(async () => {
     if (streamRef.current) return streamRef.current;
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      throw new Error('This browser cannot record. Use a recent Chrome, Edge or Safari (not inside WhatsApp/Instagram).');
+      throw new Error('This browser cannot record. Use a recent Chrome, Edge or Safari (not inside WhatsApp or Instagram).');
     }
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -192,8 +192,8 @@ export default function SpeakingTest() {
     } catch (e) {
       const name = e?.name || '';
       setMicError(name === 'NotAllowedError'
-        ? 'Microphone is blocked. Allow the microphone for this site in your browser settings, then tap again.'
-        : (e.message || 'No microphone found.'));
+        ? 'The microphone is blocked. Allow the microphone for this site in your browser settings, then tap again.'
+        : (e.message || 'No microphone was found.'));
     }
   };
 
@@ -293,7 +293,7 @@ export default function SpeakingTest() {
     };
     for (let attemptNo = 1; ; attemptNo += 1) {
       try {
-        setUploadMsg(attemptNo === 1 ? 'Saving your answer...' : `Connection problem - trying again (${attemptNo})...`);
+        setUploadMsg(attemptNo === 1 ? 'Saving your answer...' : `Connection problem. Trying again (${attemptNo})...`);
         await researchRequest(supabaseStudent, `/my-attempts/${attempt.attempt_id}/answer`, { method: 'POST', body: form(), retries: 0 });
         break;
       } catch (e) {
@@ -498,7 +498,7 @@ export default function SpeakingTest() {
         {phase === 'recording' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-[15px] font-semibold text-danger"><span className="w-2.5 h-2.5 rounded-full bg-danger-solid animate-pulse" />Recording - speak now</span>
+              <span className="flex items-center gap-2 text-[15px] font-semibold text-danger"><span className="w-2.5 h-2.5 rounded-full bg-danger-solid animate-pulse" />Recording, speak now</span>
               <span className="text-[15px] text-ink-muted"><b className="text-ink text-xl tabular-nums">{countdown}</b> s left</span>
             </div>
             <LevelBar level={mic.level} />

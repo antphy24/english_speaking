@@ -245,7 +245,7 @@ export function useTeacherData(dateFilter = '30days') {
       }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
-      setActionError('Could not sync with database.');
+      setActionError('Could not load your classes and scores. Check your connection and try again.');
     } finally {
       setLoadingData(false);
     }
@@ -381,7 +381,7 @@ export function useTeacherData(dateFilter = '30days') {
       const { data: { session } } = await supabase.auth.getSession();
       const sessionToken = session?.access_token;
       
-      if (!sessionToken) throw new Error('Teacher session expired. Please log in again.');
+      if (!sessionToken) throw new Error('Your login has expired. Please log in again.');
 
       const response = await fetch(`${API_BASE}/teacher/delete-class`, {
         method: 'POST',
@@ -473,7 +473,7 @@ export function useTeacherData(dateFilter = '30days') {
       const sessionToken = session?.access_token;
       
       if (!sessionToken) {
-        throw new Error('Teacher session expired. Please log in again.');
+        throw new Error('Your login has expired. Please log in again.');
       }
       
       const response = await fetch(`${API_BASE}/teacher/bulk-enroll`, {
@@ -536,7 +536,7 @@ export function useTeacherData(dateFilter = '30days') {
       const sessionToken = session?.access_token;
 
       if (!sessionToken) {
-        throw new Error('Teacher session expired. Please log in again.');
+        throw new Error('Your login has expired. Please log in again.');
       }
 
       const response = await fetch(`${API_BASE}/teacher/unenroll-student`, {
@@ -820,7 +820,7 @@ export function useTeacherData(dateFilter = '30days') {
     const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error('Teacher session expired. Please log in again.');
+      if (!session?.access_token) throw new Error('Your login has expired. Please log in again.');
 
       const params = new URLSearchParams();
       const cls = classesList.find(c => c.class_name === selectedClassFilter);
