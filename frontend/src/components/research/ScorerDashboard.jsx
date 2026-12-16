@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, CheckCircle2, Circle, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Circle, RefreshCw } from 'lucide-react';
 import { Button } from '../UI/Button';
 import { Field, Select } from '../UI/Field';
 import { Alert } from '../UI/Alert';
-import { Logo } from '../UI/Logo';
+import { FamilyBar } from '../UI/FamilyBar';
+import { ThemeToggle } from '../UI/ThemeToggle';
+import { AccountMenu } from '../UI/AccountMenu';
+import { PageHeader } from '../UI/PageHeader';
 import { supabaseScorer } from '../../utils/supabaseClient';
 import { researchRequest } from '../../utils/researchApi';
 import AttemptViewer from './AttemptViewer';
@@ -72,18 +75,20 @@ export default function ScorerDashboard() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="bg-surface border-b border-line px-4 md:px-8 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <Logo size="sm" markOnly />
-          <div className="min-w-0 leading-tight">
-            <div className="text-sm font-semibold text-ink">Scorer</div>
-            <div className="text-xs text-ink-subtle truncate">{user?.user_metadata?.full_name}</div>
-          </div>
+      {/* Scorers have one page, so no sidebar: the family bar, light/dark and their account, as in the phone top bar. */}
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-surface px-3 sm:px-4">
+        <FamilyBar />
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
+          <AccountMenu name={user?.user_metadata?.full_name || 'Scorer'} role="Scorer" onSignOut={logout} variant="badge" />
         </div>
-        <Button variant="subtle" size="sm" icon={LogOut} onClick={logout}>Sign out</Button>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6 md:px-8 md:py-10 space-y-5">
+        <PageHeader
+          title={studies.length === 1 ? studies[0].title : 'Scoring'}
+          description="Listen to each test and score it with the rubric. Names are hidden and the order is random."
+        />
         {error && <Alert tone="error">{error}</Alert>}
         {loading && <p className="text-sm text-ink-muted">Loading...</p>}
         {!loading && studies.length === 0 && <p className="text-[15px] text-ink-muted">You are not linked to a study yet.</p>}
@@ -95,13 +100,12 @@ export default function ScorerDashboard() {
             </Select>
           </Field>
         )}
-        {studies.length === 1 && <h1 className="text-[22px] md:text-[28px] font-bold tracking-tight text-ink">{studies[0].title}</h1>}
 
         {studyId && (
           <>
             <Alert tone="info">
-              Each code is one student's test. Listen to all answers, then score the whole test with the rubric (1-5 per aspect).
-              <span className="block text-ink-muted mt-1">Names are hidden and the order is random. The AI score appears only after you save yours.</span>
+              Each code is one student's test. Listen to all answers, then score the whole test from 1 to 5 on each aspect.
+              <span className="block text-ink-muted mt-1">The AI score appears only after you save yours.</span>
             </Alert>
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1">

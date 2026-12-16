@@ -4,7 +4,7 @@ import { LogIn } from 'lucide-react';
 import { Button } from '../UI/Button';
 import { Field, Input } from '../UI/Field';
 import { Alert } from '../UI/Alert';
-import { Logo, InstituteLine } from '../UI/Logo';
+import { PublicShell } from '../UI/PublicShell';
 import { supabaseScorer } from '../../utils/supabaseClient';
 import { scorerEmail } from '../../utils/researchApi';
 
@@ -41,27 +41,23 @@ export default function ScorerLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col items-center px-4 py-10 sm:py-16">
-      <div className="w-full max-w-[420px] flex-1 flex flex-col">
-        <div className="flex justify-center mb-7">
-          <Logo size="lg" />
+    <PublicShell>
+      <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5 shadow-card">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Scorer log in</h1>
+          <p className="mt-1 text-sm text-ink-muted">Use the username and password your teacher gave you.</p>
         </div>
-        <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
-          <h1 className="text-[22px] font-bold tracking-tight">Scorer log in</h1>
-          {error && <Alert tone="error">{error}</Alert>}
-          <Field label="Username">
-            <Input value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoComplete="username" required />
-          </Field>
-          <Field label="Password">
-            <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" required />
-          </Field>
-          <Button type="submit" size="lg" fullWidth icon={LogIn} loading={loading}>
-            {loading ? 'Logging in...' : 'Log in'}
-          </Button>
-          <p className="text-sm text-ink-muted text-center">Use the username and password your teacher gave you.</p>
-        </form>
-      </div>
-      <InstituteLine className="pt-6" />
-    </div>
+        {error && <Alert tone="error">{error}</Alert>}
+        <Field label="Username">
+          <Input value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoComplete="username" required />
+        </Field>
+        <Field label="Password">
+          <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" required />
+        </Field>
+        <Button type="submit" size="lg" fullWidth icon={LogIn} loading={loading}>
+          {loading ? 'Logging in...' : 'Log in'}
+        </Button>
+      </form>
+    </PublicShell>
   );
 }
