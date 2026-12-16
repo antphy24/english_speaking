@@ -6,7 +6,7 @@ import { AccountMenu } from './AccountMenu';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
- * The HreF family sidebar, the same as HreFCode, HreFAstro, HreFClass and HreFTrack: 15rem wide, collapses to a
+ * The HreF family sidebar, the same as HreFCode, HreFAstro, HreFClass and HreFTrack: 16.5rem wide, collapses to a
  * 4.25rem icon rail (remembered on this device), a drawer behind a menu button on phones and tablets.
  *
  *   <SidebarShell
@@ -236,7 +236,7 @@ export function SidebarShell({
         aria-label="Sidebar"
         data-app-sidebar={collapsed ? 'collapsed' : 'expanded'}
         className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-surface lg:flex motion-safe:transition-[width] motion-safe:duration-150 ${
-          collapsed ? 'w-[4.25rem]' : 'w-60'
+          collapsed ? 'w-[4.25rem]' : 'w-[16.5rem]'
         }`}
       >
         <SidebarBody
