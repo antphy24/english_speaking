@@ -198,14 +198,14 @@ export function ClassesTab({
                   onChange={e => handleLinkSchoolClass(selectedClass.id, e.target.value || null)}
                   className="w-full px-3 py-2 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:border-brand focus:ring-2 focus:ring-brand outline-none"
                 >
-                  <option value="">Not linked (add students by hand)</option>
+                  <option value="">Not linked. Add students by hand</option>
                   {schoolClasses.map(c => (
                     <option key={c.id} value={c.id}>{c.name} ({c.students} students)</option>
                   ))}
                 </select>
                 <p className="text-xs text-ink-subtle">
-                  Linked: the student list follows that class in HreF Institute. New students are added and students who move
-                  class are hidden here (their results stay).
+                  When linked, the student list follows that class in HreF Institute. New students are added for you. Students who move
+                  class are hidden here, and their results stay.
                 </p>
               </div>
             )}
@@ -228,7 +228,7 @@ export function ClassesTab({
                   className="w-full px-4 py-3 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm tabular-nums leading-relaxed"
                 />
                 <p className="text-xs text-ink-subtle italic">
-                  Students sign in with their NIS and their HreF password. Someone new to HreF gets a first password, shown here once.
+                  Students log in with their NIS and their HreF password. Someone new to HreF gets a first password, which is shown here only once.
                 </p>
               </div>
 

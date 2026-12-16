@@ -248,9 +248,9 @@ export function ActivityTab({
                 {sortHeader('week', 'This week')}
                 {sortHeader('total', 'All time')}
                 {sortHeader('last', 'Last active')}
-                {sortHeader('idle', 'Idle ratio')}
+                {sortHeader('idle', 'Time idle')}
                 <th className="px-6 py-3 min-w-[170px]">
-                  Mode breakdown
+                  By mode
                   <span className="flex flex-wrap gap-x-2.5 gap-y-1 mt-1.5 font-normal">
                     {MODE_COLORS.map(([key, label, color]) => (
                       <span key={key} className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -265,7 +265,7 @@ export function ActivityTab({
               {sortedData.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="px-6 py-12 text-center text-ink-subtle">
-                    No student activity recorded yet. Activity data will appear once students begin practicing.
+                    No activity yet. It shows here once students start practising.
                   </td>
                 </tr>
               ) : (

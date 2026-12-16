@@ -8,7 +8,7 @@ import { portalLoginUrl } from '../utils/portal';
 
 /** Friendlier message when the per-material timer column has not been added to the database yet. */
 const timerColumnHint = (err) => (/timer_settings/.test(err?.message || '')
-  ? 'Material times need a database update: run supabase/migrations/20261102_material_timers.sql in the Supabase SQL editor, then try again.'
+  ? 'Saving material times needs a one-time database update. Ask your admin to run supabase/migrations/20261102_material_timers.sql in the Supabase SQL editor, then try again.'
   : '');
 
 // The dashboard shows up to this many recent records; the Excel export always has everything.
@@ -322,7 +322,7 @@ export function useTeacherData(dateFilter = '30days') {
     const { error } = await supabase.rpc('link_school_class', { p_class: classId, p_school_class: schoolClassId });
     if (error) {
       setActionError(/link_school_class/.test(error.message || '')
-        ? 'Linking needs a one-time database update first: run supabase/href-school/speak_school_classes.sql in the Supabase SQL Editor.'
+        ? 'Linking needs a one-time database update. Ask your admin to run supabase/href-school/speak_school_classes.sql in the Supabase SQL editor, then try again.'
         : error.message || 'Could not link the class.');
       return;
     }
@@ -355,7 +355,7 @@ export function useTeacherData(dateFilter = '30days') {
     } catch (err) {
       console.error('Update class failed:', err);
       if ('timer_settings' in updates && /timer_settings/.test(err.message || '')) {
-        setActionError('Timer settings need a one-time database update first: run supabase/migrations/20261016_class_timer_settings.sql in the Supabase SQL Editor, then try again.');
+        setActionError('Saving timers needs a one-time database update. Ask your admin to run supabase/migrations/20261016_class_timer_settings.sql in the Supabase SQL editor, then try again.');
       } else {
         setActionError(err.message || 'Could not save the class.');
       }
@@ -443,7 +443,7 @@ export function useTeacherData(dateFilter = '30days') {
       
       const parts = line.split(',');
       if (parts.length < 2) {
-        setActionError(`Line "${line}" should read Name,School ID.`);
+        setActionError(`The line "${line}" should be written as Name,School ID.`);
         setImporting(false);
         return;
       }
@@ -452,7 +452,7 @@ export function useTeacherData(dateFilter = '30days') {
       const schoolId = parts[1].trim();
       
       if (!fullName || !schoolId) {
-        setActionError(`Line "${line}" is missing a name or School ID.`);
+        setActionError(`The line "${line}" is missing a name or a School ID.`);
         setImporting(false);
         return;
       }
