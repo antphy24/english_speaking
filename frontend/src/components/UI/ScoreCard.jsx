@@ -95,7 +95,7 @@ export function IntegrityNotice({ integrity, forTeacher = false }) {
         <h4 className="text-[15px] font-semibold text-ink">{forTeacher ? 'Check this attempt' : 'About your score'}</h4>
         {lines.map((l) => <p key={l} className="text-[15px] text-ink leading-relaxed">{l}</p>)}
         {forTeacher && suspected.length > 0 && (
-          <p className="text-[13px] text-ink-subtle">This is an automatic guess - listen to the recordings before acting on it.</p>
+          <p className="text-[13px] text-ink-subtle">This is an automatic guess. Listen to the recordings before you act on it.</p>
         )}
       </div>
     </div>
@@ -218,7 +218,7 @@ export function ScoreCard({ mode, score, onRestart, isSaving, saveStatus, onSave
                   Total {score.total} / 25{score.questions > 1 ? ` · ${score.questions} questions` : ''}
                 </div>
               )}
-              {mode !== 'read_aloud' && !brown && <div className="text-[13px] text-ink-subtle mt-1">Scale 0 - 100</div>}
+              {mode !== 'read_aloud' && !brown && <div className="text-[13px] text-ink-subtle mt-1">Scale 0 to 100</div>}
             </div>
           </div>
 
@@ -297,7 +297,7 @@ function SaveState({ isSaving, saveStatus }) {
       </span>
     );
   }
-  return <span className="text-[13px] font-semibold text-ink-muted">Assessment complete</span>;
+  return <span className="text-[13px] font-semibold text-ink-muted">Scored</span>;
 }
 
 export default ScoreCard;

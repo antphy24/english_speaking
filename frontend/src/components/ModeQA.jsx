@@ -62,7 +62,7 @@ function useLiveMic() {
   const open = useCallback(async () => {
     if (streamRef.current) return streamRef.current;
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      throw new Error('This browser cannot record. Use a recent Chrome, Edge or Safari (not inside WhatsApp/Instagram).');
+      throw new Error('This browser cannot record. Use a recent Chrome, Edge or Safari (not inside WhatsApp or Instagram).');
     }
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -207,7 +207,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
         if (err?.needsRerecord) { turn.transcript = ''; turn.status = 'empty'; return; } // nothing usable was heard
         if (err?.lost) { turn.subId = null; turn.uploadId = null; }
         const giveUp = attempt === TURN_ATTEMPTS || err?.view?.daily_limit || (!err?.retryable && !err?.lost);
-        if (giveUp) { turn.status = 'failed'; turn.error = err?.message || 'Network problem.'; return; }
+        if (giveUp) { turn.status = 'failed'; turn.error = err?.message || 'Network problem. Check your connection.'; return; }
         await sleep(3000 * attempt);
       }
     }
@@ -454,7 +454,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
     const failed = session.turns.filter((t) => t.status === 'failed');
     if (failed.length) {
       setErrorKind('turns');
-      setErrorMessage(failed[0].error || 'Some answers could not be processed.');
+      setErrorMessage(failed[0].error || 'Some answers could not be scored.');
       setStage('error');
       return;
     }
@@ -501,7 +501,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
     if (err?.cancelled) return; // left the tab; it resumes later
     console.error(err);
     setErrorKind('grade');
-    setErrorMessage(err?.message || 'An error occurred during grading.');
+    setErrorMessage(err?.message || 'Your answers could not be scored. Please try again.');
     setStage('error');
   };
 
@@ -609,7 +609,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
           <ul className="text-sm text-ink-muted list-disc pl-5 space-y-1.5">
             {showText
               ? <li>Each question is read aloud and shown on the screen.</li>
-              : <li><b className="text-ink">Listen carefully:</b> each question is only read aloud - it is not shown on the screen.</li>}
+              : <li><b className="text-ink">Listen carefully:</b> each question is only read aloud. It is not shown on the screen.</li>}
             <li>You get {describeDuration(timers.think)} to think, then recording starts by itself (or tap "Start answering now").</li>
             <li>You may hear each question again once before you answer.</li>
             <li>Each answer can be up to {describeDuration(timers.answer)}. Tap "I'm finished" when you are done.</li>
@@ -663,7 +663,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
               </span>
               <div>
                 <p className="font-semibold text-ink text-lg leading-snug">Question {index + 1}</p>
-                <p className="text-[13px] text-ink-subtle">Listening only - the question is not shown.</p>
+                <p className="text-[13px] text-ink-subtle">Listen only. The question is not shown.</p>
               </div>
             </div>
           )}
@@ -692,7 +692,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-[15px] font-semibold text-danger">
-                  <span className="w-2.5 h-2.5 rounded-full bg-danger-solid animate-pulse" />Recording - speak now
+                  <span className="w-2.5 h-2.5 rounded-full bg-danger-solid animate-pulse" />Recording, speak now
                 </span>
                 <span className="text-[15px] text-ink-muted"><b className="text-ink text-xl tabular-nums">{countdown}</b> s left</span>
               </div>
@@ -762,7 +762,7 @@ export function ModeQA({ studentName, apiBase, onSaveScore, getSessionSeconds, c
       icon={MicOff}
       title={canRetry ? 'Not finished yet' : 'Session stopped'}
       message={errorMessage}
-      note={canRetry ? 'Your answers are saved. Tap Retry - you do not need to answer again.' : undefined}
+      note={canRetry ? 'Your answers are saved, so you do not need to answer again. Tap Retry.' : undefined}
     >
       {canRetry && <Button icon={RefreshCw} onClick={handleRetry}>Retry</Button>}
       <Button variant="secondary" icon={Mic} onClick={handleRestart}>Start again</Button>

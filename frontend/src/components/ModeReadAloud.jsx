@@ -175,7 +175,7 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
   const showError = (err) => {
     if (err?.cancelled) return; // component unmounted; it will resume later
     console.error(err);
-    setErrorMessage(err?.message || 'An error occurred during speech evaluation.');
+    setErrorMessage(err?.message || 'Your reading could not be scored. Please try again.');
     setStatus('error');
   };
 
@@ -200,7 +200,7 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
 
   const processAudio = async (blob) => {
     if (blob.size < 2000) {
-      setErrorMessage("Recording was too short. Tap the microphone, read the text clearly, then tap again to finish.");
+      setErrorMessage("The recording was too short. Tap the microphone, read the whole text, then tap again to finish.");
       setStatus('error');
       return;
     }
@@ -425,11 +425,11 @@ export function ModeReadAloud({ studentName, apiBase, onSaveScore, getSessionSec
           </div>
           <div className="space-y-1.5 max-w-md">
             <h3 className="text-lg font-bold text-ink">
-              {submission.progress?.retryable ? 'Not finished yet' : 'Recording failed'}
+              {submission.progress?.retryable ? 'Not finished yet' : 'Something went wrong'}
             </h3>
             <p className="text-[15px] text-ink-muted">{errorMessage}</p>
             {submission.progress?.retryable && (
-              <p className="text-sm text-ink-subtle">Your recording is saved. Tap Retry - you do not need to record again.</p>
+              <p className="text-sm text-ink-subtle">Your recording is saved, so you do not need to record again. Tap Retry.</p>
             )}
           </div>
           <div className="flex flex-wrap justify-center gap-3">

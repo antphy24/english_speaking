@@ -124,7 +124,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
         if (!cancelled) { savedOnServerRef.current = !!view.saved; setEvaluation(view.result); setStatus('graded'); }
       } catch (err) {
         if (!cancelled && !err?.cancelled) {
-          setErrorMessage(err.message || 'An error occurred during evaluation.');
+          setErrorMessage(err.message || 'The conversation could not be scored. Please try again.');
           setErrorType('grading');
           setStatus('error');
         }
@@ -184,7 +184,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
 
   const continueWithTranscript = async (text) => {
     if (!text || text.trim().length === 0) {
-      setErrorMessage("No speech was detected. Please make sure your mic is working and try again.");
+      setErrorMessage("No speech was heard. Check your microphone and try again.");
       setErrorType('turn');
       setStatus('error');
       return;
@@ -198,14 +198,14 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
   const handleTurnError = (err) => {
     if (err?.cancelled) return;
     console.error(err);
-    setErrorMessage(err?.message || 'An error occurred during dialogue.');
+    setErrorMessage(err?.message || 'Your partner could not reply. Please try again.');
     setErrorType('turn');
     setStatus('error');
   };
 
   const processAudio = async (blob) => {
     if (blob.size < 2000) {
-      setErrorMessage("Recording was too short. Please speak clearly for at least 2 seconds.");
+      setErrorMessage("The recording was too short. Speak for at least 2 seconds.");
       setErrorType('turn');
       setStatus('error');
       return;
@@ -246,10 +246,10 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
     const studentTurns = messages.filter(m => m.role === 'user').length;
     if (studentTurns < 3) {
       const confirmEnd = await confirm({
-        title: 'End Conversation Early?',
-        message: `You have only spoken ${studentTurns} time${studentTurns !== 1 ? 's' : ''}. We recommend 3–5 speaking turns for a high-quality IELTS evaluation. Grade now anyway?`,
-        confirmLabel: 'Grade Now',
-        cancelLabel: 'Keep Talking',
+        title: 'End the conversation now?',
+        message: `You have spoken ${studentTurns} time${studentTurns !== 1 ? 's' : ''}. Speak 3 to 5 times for a fair score. Get your score now anyway?`,
+        confirmLabel: 'Get my score',
+        cancelLabel: 'Keep talking',
         variant: 'warning',
       });
       if (!confirmEnd) return;
@@ -266,7 +266,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
   const showGradingError = (err) => {
     if (err?.cancelled) return;
     console.error(err);
-    setErrorMessage(err?.message || 'An error occurred during evaluation.');
+    setErrorMessage(err?.message || 'The conversation could not be scored. Please try again.');
     setErrorType('grading');
     setStatus('error');
   };
@@ -342,7 +342,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
           </span>
           <div>
             <h2 className="text-lg font-bold text-ink">Choose a topic</h2>
-            <p className="text-sm text-ink-muted">Your AI partner starts the conversation. Answer by voice, 3-5 times.</p>
+            <p className="text-sm text-ink-muted">Your AI partner starts the conversation. Answer by voice 3 to 5 times.</p>
           </div>
         </div>
 
@@ -412,7 +412,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
                 {ttsEnabled ? 'Voice on' : 'Voice off'}
               </Button>
               <Button size="sm" onClick={handleEndConversation} disabled={busy}>
-                End and get score
+                End and get my score
               </Button>
             </div>
           </div>
@@ -457,11 +457,11 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
                 {typingDots}
                 <span>
                   {turn.progress?.offline
-                    ? 'Connection problem - retrying...'
+                    ? 'Connection problem. Trying again...'
                     : turn.progress?.position
                       ? `Waiting to turn your message into text (#${turn.progress.position} in line)...`
                       : turn.progress?.phase === 'waiting'
-                        ? 'The server is busy - your message is saved, please wait...'
+                        ? 'The server is busy. Your message is saved, please wait...'
                         : 'Turning your voice message into text...'}
                 </span>
               </div>
@@ -470,7 +470,7 @@ export function ModeConversation({ studentName, apiBase, onSaveScore, getSession
             {status === 'bot_replying' && (
               <div className="flex items-center gap-2.5 text-sm text-ink-muted">
                 {typingDots}
-                <span>{tutorBusy ? 'Your partner is busy with other students - retrying, please wait...' : 'Your partner is typing...'}</span>
+                <span>{tutorBusy ? 'Your partner is busy with other students. Trying again, please wait...' : 'Your partner is typing...'}</span>
               </div>
             )}
 

@@ -70,7 +70,7 @@ export function Leaderboard({ student }) {
         }
       } catch (err) {
         console.error('Failed to load leaderboard data:', err);
-        setErrorMsg('Failed to sync leaderboard with database.');
+        setErrorMsg('Could not load the scores. Check your connection and try again.');
       } finally {
         setIsLoading(false);
       }
@@ -144,9 +144,9 @@ export function Leaderboard({ student }) {
     if (mode === 'read_aloud') {
       return (
         <div className="flex flex-col">
-          <span className="text-ink font-semibold text-sm tabular-nums">{score}% Accuracy</span>
+          <span className="text-ink font-semibold text-sm tabular-nums">{score}% accuracy</span>
           {feedback?.word_error_rate !== undefined && (
-            <span className="text-xs text-ink-muted">WER: {(feedback.word_error_rate * 100).toFixed(0)}%</span>
+            <span className="text-xs text-ink-muted">Word error rate {(feedback.word_error_rate * 100).toFixed(0)}%</span>
           )}
         </div>
       );
@@ -154,7 +154,7 @@ export function Leaderboard({ student }) {
     if (mode === 'mattering') {
       return (
         <div className="flex flex-col">
-          <span className="text-ink font-semibold text-sm tabular-nums">{Math.round(score)} Speaker Score</span>
+          <span className="text-ink font-semibold text-sm tabular-nums">{Math.round(score)} speaker score</span>
           <span className="text-xs text-ink-muted">{feedback?.band || 'Scale 69-81'}</span>
         </div>
       );
@@ -162,7 +162,7 @@ export function Leaderboard({ student }) {
     if (mode === 'debate') {
       return (
         <div className="flex flex-col">
-          <span className="text-ink font-semibold text-sm tabular-nums">{Math.round(score)}/100 Debate</span>
+          <span className="text-ink font-semibold text-sm tabular-nums">{Math.round(score)}/100 debate</span>
           {feedback?.matter_score !== undefined && (
             <span className="text-xs text-ink-muted">
               Matter: {feedback.matter_score} | Manner: {feedback.manner_score} | Method: {feedback.method_score}
@@ -184,7 +184,7 @@ export function Leaderboard({ student }) {
     return (
       <div className="flex flex-col">
         <span className="text-ink font-semibold text-sm tabular-nums">{Math.round(score)}/100 Score</span>
-        <span className="text-xs text-ink-muted">Speaking Level</span>
+        <span className="text-xs text-ink-muted">Speaking level</span>
       </div>
     );
   };
@@ -290,7 +290,7 @@ export function Leaderboard({ student }) {
                           <th className="hidden md:table-cell py-3.5 px-6">Material</th>
                           <th className="hidden md:table-cell py-3.5 px-6">Date</th>
                           <th className="py-3.5 px-3 md:px-6">Score</th>
-                          <th className="hidden md:table-cell py-3.5 px-6">Feedback Summary</th>
+                          <th className="hidden md:table-cell py-3.5 px-6">Feedback</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-line text-ink-muted text-sm">
@@ -358,18 +358,18 @@ export function Leaderboard({ student }) {
                   <div className="px-6 py-12 md:p-16 text-center space-y-2 text-ink-subtle">
                     <Calendar className="w-12 h-12 text-ink-subtle mx-auto" />
                     <h5 className="text-base font-semibold text-ink">No attempts yet</h5>
-                    <p className="text-sm text-ink-muted">Your practice assessment scores will appear here after you finish your tests.</p>
+                    <p className="text-sm text-ink-muted">Your scores appear here after you finish a practice attempt.</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-surface-muted text-ink-muted text-[13px] font-semibold border-b border-line">
-                          <th className="hidden md:table-cell py-3 px-6">Date & Time</th>
-                          <th className="py-3 px-3 md:px-6"><span className="md:hidden">Attempt</span><span className="hidden md:inline">Assessment Mode</span></th>
+                          <th className="hidden md:table-cell py-3 px-6">Date and time</th>
+                          <th className="py-3 px-3 md:px-6"><span className="md:hidden">Attempt</span><span className="hidden md:inline">Mode</span></th>
                           <th className="hidden md:table-cell py-3 px-6">Material</th>
                           <th className="py-3 px-3 md:px-6">Score</th>
-                          <th className="hidden md:table-cell py-3 px-6">Feedback Summary</th>
+                          <th className="hidden md:table-cell py-3 px-6">Feedback</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-line text-ink-muted text-sm">
