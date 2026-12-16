@@ -114,7 +114,7 @@ function QuestionCountHint({ text }) {
   const over = n > QA_MAX_QUESTIONS;
   return (
     <p className={`text-xs leading-relaxed ${over ? 'text-warning' : 'text-ink-subtle'}`}>
-      Write one question per line - students answer them one after another in a single session.{' '}
+      Write one question per line. Students answer them one after another in a single session.{' '}
       <strong className={over ? 'text-warning' : 'text-ink'}>{Math.min(n, QA_MAX_QUESTIONS)} question{Math.min(n, QA_MAX_QUESTIONS) === 1 ? '' : 's'}</strong>
       {over ? ` (only the first ${QA_MAX_QUESTIONS} are used)` : ` (up to ${QA_MAX_QUESTIONS})`}.
     </p>

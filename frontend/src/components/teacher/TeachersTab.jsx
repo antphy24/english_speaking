@@ -16,7 +16,7 @@ const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
  */
 async function adminApi(path, body) {
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) throw new Error('Your session expired. Please log in again.');
+  if (!session) throw new Error('Your login has expired. Please log in again.');
   const res = await fetch(`${API_BASE}${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { Authorization: `Bearer ${session.access_token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },

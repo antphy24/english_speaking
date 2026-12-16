@@ -71,7 +71,7 @@ export function useSubmission(apiBase, storageKey, { persist = true } = {}) {
           const uid = await getCurrentUserId();
           if (record.userId && uid && uid !== record.userId) {
             throw new SubmissionError(
-              'You signed in as a different student in another tab. Sign in again as the original student, then press Retry.',
+              'You logged in as a different student in another tab. Log in again as the first student, then press Retry.',
               { accountChanged: true },
             );
           }
@@ -116,7 +116,7 @@ export function useSubmission(apiBase, storageKey, { persist = true } = {}) {
         }
         const error = err instanceof SubmissionError
           ? err
-          : new SubmissionError(err?.message || 'Network problem.', { retryable: true });
+          : new SubmissionError(err?.message || 'Network problem. Check your connection.', { retryable: true });
 
         if (error.lost) {
           // Server lost it (restart / expired): upload the saved recording again.
@@ -130,7 +130,7 @@ export function useSubmission(apiBase, storageKey, { persist = true } = {}) {
           && autoRetries < AUTO_RETRIES;
         if (canAuto) {
           autoRetries += 1;
-          update({ phase: 'queued', message: 'Hit a snag - retrying automatically...', offline: false });
+          update({ phase: 'queued', message: 'Something went wrong. Trying again automatically...', offline: false });
           await sleep(4000 * autoRetries);
           serverRetry = !!record.subId;
           continue;

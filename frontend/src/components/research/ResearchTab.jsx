@@ -205,7 +205,7 @@ function ProgressPanel({ test, detail, setError, setSuccess }) {
         <h4 className="text-sm font-bold text-ink mb-1">Classes</h4>
         <p className="text-xs text-ink-muted mb-3">Assign the test to a class, choose who may take it today, then open it. Students only see it while it is open.</p>
         <div className="space-y-2">
-          {detail.classes.length === 0 && <p className="text-xs text-ink-subtle">Create a class first (Classes tab).</p>}
+          {detail.classes.length === 0 && <p className="text-xs text-ink-subtle">Make a class first on the Classes page.</p>}
           {detail.classes.map((c) => {
             const a = byClass[c.id];
             const classStudents = detail.students.filter((s) => s.class_id === c.id);
@@ -224,7 +224,7 @@ function ProgressPanel({ test, detail, setError, setSuccess }) {
                       <button onClick={() => saveAssignment(c.id, { is_open: !a.is_open })} disabled={busy === c.id}
                               className={`flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-bold border ${a.is_open ? 'bg-success-tint border-success/30 text-success' : 'bg-surface-muted border-line text-ink-muted'}`}>
                         {a.is_open ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                        {a.is_open ? 'Open - tap to close' : 'Closed - tap to open'}
+                        {a.is_open ? 'Open. Tap to close' : 'Closed. Tap to open'}
                       </button>
                       <button className={btn} title="Unassign" onClick={() => saveAssignment(c.id, { remove: true })} disabled={busy === c.id}><X className="w-3.5 h-3.5" /></button>
                     </>
@@ -487,7 +487,7 @@ export function ResearchTab({ setActionError, setActionSuccess }) {
       if (kind === 'xlsx') {
         await researchDownload(supabaseTeacher, `/studies/${studyId}/export`, 'research_results.xlsx');
       } else {
-        setSuccess('Preparing the ZIP of all recordings - this can take a minute.');
+        setSuccess('Preparing the ZIP of all recordings. This can take a minute.');
         await researchDownload(supabaseTeacher, `/studies/${studyId}/recordings.zip`, 'research_recordings.zip');
       }
     } catch (e) {
@@ -515,7 +515,7 @@ export function ResearchTab({ setActionError, setActionSuccess }) {
     return (
       <div className="space-y-5">
         <div className="bg-surface border border-line rounded-xl p-4 text-xs text-ink-muted space-y-1">
-          <p className="font-bold text-ink text-sm flex items-center gap-2"><FlaskConical className="w-4 h-4 text-ink-muted" />Research Test mode</p>
+          <p className="font-bold text-ink text-sm flex items-center gap-2"><FlaskConical className="w-4 h-4 text-ink-muted" />Research tests</p>
           <p>A study has a pretest and a posttest. Students answer each question in a separate recording, see no scores, and the AI (Gemini, listening to the audio) scores Brown's rubric: 5 aspects × 1-5, Nilai = Total ÷ 25 × 100.</p>
         </div>
 
@@ -561,7 +561,7 @@ export function ResearchTab({ setActionError, setActionSuccess }) {
   const assignedStudents = detail.students.length;
 
   const SECTIONS = [
-    { key: 'progress', label: 'Classes & progress', icon: ListChecks },
+    { key: 'progress', label: 'Classes and progress', icon: ListChecks },
     { key: 'tests', label: 'Questions', icon: FlaskConical },
     { key: 'capacity', label: 'Daily capacity', icon: Gauge },
     { key: 'scorers', label: 'Human scorers', icon: UserCog },
