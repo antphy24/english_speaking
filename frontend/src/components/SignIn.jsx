@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users } from 'lucide-react';
+import { CircleAlert, UserX, Users } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
 import { PORTAL_URL } from '../utils/loginId';
 import { goToPortalLogin, portalPasswordUrl } from '../utils/portal';
 import { whoAmI, loadMyStudent, chooseStudent, signOut } from '../utils/me';
 import { Button } from './UI/Button';
 import { Alert } from './UI/Alert';
-import { Logo, InstituteLine } from './UI/Logo';
+import { PublicShell } from './UI/PublicShell';
 import Spinner from './UI/Spinner';
 
 /**
@@ -66,24 +66,26 @@ export function SignIn({ area = 'student' }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Logs out of every HreF app in this browser, then the portal's login, which sends them back here.
+  // Logs out of HreFSpeak in this browser, then the portal's login, which sends them back here.
   const useOtherLogin = async () => {
     await signOut();
     goToPortalLogin();
   };
 
-  const shell = (children) => (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col items-center px-4 py-10 sm:py-16">
-      <div className="w-full max-w-[420px] flex-1 flex flex-col">{children}</div>
-      <InstituteLine className="pt-6" />
+  const shell = (children) => <PublicShell>{children}</PublicShell>;
+
+  const icon = (Icon) => (
+    <div className="w-12 h-12 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center">
+      <Icon className="w-6 h-6" aria-hidden="true" />
     </div>
   );
 
   if (step === 'error') {
     return shell(
       <>
-        <div className="flex justify-center mb-7">
-          <Logo size="lg" />
+        <div className="flex flex-col items-center text-center gap-3 mb-7">
+          {icon(CircleAlert)}
+          <h1 className="text-2xl font-semibold tracking-tight">Could not open HreFSpeak</h1>
         </div>
         <div className="flex flex-col gap-4">
           <Alert tone="error">{error}</Alert>
@@ -97,10 +99,8 @@ export function SignIn({ area = 'student' }) {
     return shell(
       <>
         <div className="flex flex-col items-center text-center gap-3 mb-7">
-          <div className="w-12 h-12 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center">
-            <Users className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">Choose your class</h1>
+          {icon(Users)}
+          <h1 className="text-2xl font-semibold tracking-tight">Choose your class</h1>
           <p className="text-[15px] text-ink-muted">You are in more than one class. Your practice counts for the one you choose.</p>
         </div>
         <div className="bg-surface border border-line rounded-2xl p-2 flex flex-col">
@@ -124,8 +124,8 @@ export function SignIn({ area = 'student' }) {
     return shell(
       <>
         <div className="flex flex-col items-center text-center gap-4 mb-7">
-          <Logo size="lg" />
-          <h1 className="text-2xl font-bold tracking-tight">No HreFSpeak access yet</h1>
+          {icon(UserX)}
+          <h1 className="text-2xl font-semibold tracking-tight">No HreFSpeak access yet</h1>
           <p className="text-[15px] text-ink-muted leading-relaxed">
             {me?.name ? `${me.name}, your` : 'Your'} HreF login works, but you are not in a HreFSpeak class.
             Ask your English teacher to add you.

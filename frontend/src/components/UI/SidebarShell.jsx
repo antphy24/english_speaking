@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import { Mark, Wordmark, InstituteMark } from './Logo';
+import { InstituteMark } from './Logo';
+import { FamilyBar } from './FamilyBar';
 import { AccountMenu } from './AccountMenu';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -28,32 +29,6 @@ function readCollapsed(key) {
   } catch {
     return false;
   }
-}
-
-/** Institute mark back to the portal (the app switcher), a hairline, then the HreFSpeak lockup. */
-function FamilyBar({ onHome }) {
-  return (
-    <div className="flex shrink-0 items-center gap-2.5">
-      <a
-        href="https://href.institute"
-        aria-label="All HreF apps"
-        title="All HreF apps"
-        className="flex w-9 h-9 items-center justify-center rounded-[10px] text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        <InstituteMark className="w-6 h-6" />
-      </a>
-      <span aria-hidden="true" className="h-5 w-px bg-line" />
-      <button
-        type="button"
-        onClick={onHome}
-        aria-label="HreFSpeak home"
-        className="inline-flex items-center gap-2 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        <Mark className="w-8 h-8" />
-        <Wordmark className="text-lg" />
-      </button>
-    </div>
-  );
 }
 
 function NavRow({ item, rail, active, onSelect }) {
