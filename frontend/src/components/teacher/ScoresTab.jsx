@@ -45,7 +45,7 @@ export function ScoresTab({
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search name or School ID"
+            placeholder="Search by name or School ID"
             className="w-full pl-9 pr-4 py-2.5 bg-surface border border-line-strong rounded-[10px] text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all text-sm font-medium"
           />
         </div>
@@ -99,7 +99,7 @@ export function ScoresTab({
           <button
             onClick={() => handleDownloadExcel('detailed')}
             disabled={exporting}
-            title="Download all matching records as an Excel file, with a per-student summary sheet"
+            title="Download every matching attempt as an Excel file, with a summary sheet for each student"
             className="flex items-center space-x-1 px-4 py-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-bold rounded-[10px] transition cursor-pointer"
           >
             {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileSpreadsheet className="w-3.5 h-3.5" />}
@@ -107,7 +107,7 @@ export function ScoresTab({
           </button>
           {/* Score matrix: students x materials, highest score, colour-coded by pass mark */}
           <div className="flex items-center rounded-xl border border-line bg-surface-muted overflow-hidden">
-            <label className="flex items-center gap-1.5 pl-3 pr-2 text-xs text-ink-muted" title="Scores at or above the pass mark are green, below are red. You can also change it inside the Excel file.">
+            <label className="flex items-center gap-1.5 pl-3 pr-2 text-xs text-ink-muted" title="Scores at or above the pass mark show in green, and lower scores in red. You can change the pass mark in the Excel file too.">
               Pass mark
               <input
                 type="number"
@@ -121,7 +121,7 @@ export function ScoresTab({
             <button
               onClick={() => handleDownloadExcel('matrix')}
               disabled={exporting}
-              title="Excel with one row per student and one column per material (highest score), colour-coded by the pass mark"
+              title="Excel file with a row for each student and a column for each material. It shows the highest score, coloured by the pass mark."
               className="flex items-center space-x-1 px-3 py-2 bg-surface hover:bg-surface-muted border-l border-line disabled:opacity-60 text-ink text-xs font-bold transition cursor-pointer"
             >
               <Grid3x3 className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export function ScoresTab({
           </div>
           <button
             onClick={handleDownloadCSV}
-            title="Quick CSV of the records shown on screen"
+            title="Download the attempts on screen as a CSV file"
             className="flex items-center space-x-1 px-3 py-2 bg-surface-muted hover:bg-line text-ink-muted text-xs font-semibold rounded-[10px] transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
@@ -153,7 +153,7 @@ export function ScoresTab({
       <div className="bg-surface border border-line rounded-xl border border-line overflow-hidden flex flex-col">
         {filtered.length === 0 ? (
           <div className="py-20 text-center text-ink-subtle text-xs italic">
-            No assessment records match filters.
+            No attempts match these filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -175,7 +175,7 @@ export function ScoresTab({
                     <td className="py-4 pl-6 pr-2">
                       <button
                         onClick={() => onReview?.(record)}
-                        title="Open the transcript and full feedback. The recording can be played for each student's latest attempt per mode."
+                        title="Open the transcript and feedback. You can play the recording of each student's latest attempt in each mode."
                         className="flex items-center space-x-1 px-2.5 py-1.5 bg-brand-tint hover:bg-brand-hover border border-brand/30 text-ink-muted hover:text-ink rounded-[10px] text-xs font-semibold transition cursor-pointer"
                       >
                         <Headphones className="w-3.5 h-3.5" />

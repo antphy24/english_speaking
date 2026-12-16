@@ -128,7 +128,7 @@ export function TimerSettings({ selectedClass, handleUpdateClass }) {
                       </div>
                       <div className={`text-xs mt-1.5 ${adjusted ? 'text-warning' : 'text-ink-subtle'}`}>
                         {adjusted
-                          ? `Will be saved as ${describeDuration(secs)} (allowed ${describeDuration(f.min)}–${describeDuration(f.max)})`
+                          ? `This saves as ${describeDuration(secs)} (allowed ${describeDuration(f.min)}–${describeDuration(f.max)})`
                           : `Default ${describeDuration(f.default)}`}
                       </div>
                     </div>

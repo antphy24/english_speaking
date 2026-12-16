@@ -43,7 +43,7 @@ const formatScoreDetails = (mode, scoreData) => {
   if (mode === 'mattering') {
     return (
       <div className="flex flex-col">
-        <span className="font-bold text-ink text-xs">{scoreData.speaker_score ?? '-'} Speaker Score</span>
+        <span className="font-bold text-ink text-xs">{scoreData.speaker_score ?? '-'} speaker score</span>
         <span className="text-xs text-ink-subtle">{scoreData.band || 'Scale 69-81'}</span>
       </div>
     );
@@ -70,7 +70,7 @@ const formatScoreDetails = (mode, scoreData) => {
         <span className="font-bold text-ink text-xs">{Math.round(Number(scoreData.nilai) || 0)}/100 · {scoreData.total ?? '-'}/25</span>
         <span className="text-xs text-ink-subtle">{modeLabel(mode)}{scoreData.questions > 1 ? ` · ${scoreData.questions} questions` : ''}</span>
         {flag && (
-          <span className="mt-1 inline-flex w-fit items-center px-1.5 py-0.5 rounded bg-warning-tint text-warning text-[11px] font-semibold" title="Open the attempt to see why">
+          <span className="mt-1 inline-flex w-fit items-center px-1.5 py-0.5 rounded bg-warning-tint text-warning text-[11px] font-semibold" title="Open the attempt to see the reason">
             {flag}
           </span>
         )}
@@ -119,7 +119,7 @@ export function TeacherDashboard({ initialTab = 'today' }) {
   if (data.loadingAuth) {
     return (
       <div className="min-h-screen bg-canvas flex justify-center items-center">
-        <Spinner message="Signing you in..." />
+        <Spinner message="Logging you in..." />
       </div>
     );
   }

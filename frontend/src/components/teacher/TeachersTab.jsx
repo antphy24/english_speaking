@@ -107,7 +107,7 @@ export function TeachersTab() {
       <section className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4">
         <div>
           <h2 className="text-lg font-semibold">Add a teacher</h2>
-          <p className="text-sm text-ink-muted">By NIK. Someone already on HreF keeps their password; someone new to HreF needs a name and starts with their NIK as the password.</p>
+          <p className="text-sm text-ink-muted">Add a teacher by NIK. Someone already on HreF keeps their password. Someone new to HreF needs a name, and their NIK is their first password.</p>
         </div>
         <form onSubmit={addTeacher} className="grid gap-4 sm:grid-cols-[1fr_1fr_10rem_auto] sm:items-end">
           <Field label="NIK">

@@ -229,7 +229,7 @@ export function MaterialsTab({
 
   const saveEditMaterialGroup = async (group) => {
     if (!group.isGlobal && editClassIds.length === 0) {
-      setActionError("A material must be assigned to at least one class.");
+      setActionError("Pick at least one class for this material.");
       return;
     }
     await handleUpdateMaterialGroup(
@@ -455,7 +455,7 @@ export function MaterialsTab({
             className="w-full min-h-[40px] px-3 bg-surface border border-line-strong rounded-[10px] text-ink text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             <option value="all">All classes</option>
-            <option value="global">Global materials only</option>
+            <option value="global">Materials for everyone only</option>
             {classesList.map((c) => (
               <option key={c.id} value={c.id}>{c.class_name}</option>
             ))}
@@ -572,7 +572,7 @@ export function MaterialsTab({
                       <button
                         onClick={() => startEditMaterialGroup(group)}
                         className="p-2 bg-surface border border-line hover:border-line-strong hover:bg-surface-muted text-ink-subtle hover:text-ink rounded-[10px] transition cursor-pointer"
-                        title="Edit material and class assignments"
+                        title="Edit the material and its classes"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
