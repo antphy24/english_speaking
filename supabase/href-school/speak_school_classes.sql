@@ -1,9 +1,11 @@
 -- HreFSpeak classes can follow a school class from the Portal's class list (href-institute
--- supabase/classes/02_setup.sql must have run first). Run in the href-school SQL editor. Safe to run again.
+-- supabase/classes/02_setup.sql and 04_roles.sql must have run first). Run in the href-school SQL editor. Safe to run
+-- again.
 --
 -- A teacher links a Speak class to a school class (or not: unlinked classes work as before). A linked class's
 -- student list then follows the school class: a student who joins it is added (with HreFSpeak student access), a
--- student who moves away or leaves school is hidden from it (removed_at; their results stay).
+-- student who moves away or leaves school is hidden from it (removed_at; their results stay). Only the class's
+-- students count: its teachers and staff (core.class_members.role 'teacher' or 'staff') are never added as students.
 
 alter table speak.classes add column if not exists school_class_id uuid references core.classes (id) on delete set null;
 create index if not exists classes_school_class on speak.classes (school_class_id);
@@ -21,7 +23,8 @@ begin
   if v_school is null then return; end if;
   select exists (
     select 1 from core.class_members m join core.people pp on pp.id = m.person_id
-    where m.class_id = v_school and m.person_id = p_person and m.left_on is null and pp.status = 'active'
+    where m.class_id = v_school and m.person_id = p_person and m.left_on is null and m.role = 'student'
+      and pp.status = 'active'
   ) into v_in;
   if v_in then
     select pp.full_name, coalesce(pp.id_as_written, pp.login_id) as nis into p from core.people pp where pp.id = p_person;
@@ -56,7 +59,7 @@ begin
   select c.school_class_id into v_school from speak.classes c where c.id = p_speak_class;
   if v_school is null then return; end if;
   for r in
-    select m.person_id from core.class_members m where m.class_id = v_school and m.left_on is null
+    select m.person_id from core.class_members m where m.class_id = v_school and m.left_on is null and m.role = 'student'
     union
     select s.person_id from speak.students s where s.class_id = p_speak_class and s.removed_at is null and s.person_id is not null
   loop
@@ -72,6 +75,10 @@ language plpgsql security definer set search_path = '' as $$
 declare
   r record;
 begin
+  -- A teacher or staff member joining or leaving a school class changes nothing in HreFSpeak.
+  if coalesce(new.role, old.role) <> 'student' and (tg_op <> 'UPDATE' or old.role <> 'student') then
+    return null;
+  end if;
   for r in
     select c.id, coalesce(new.person_id, old.person_id) as person_id from speak.classes c
     where c.school_class_id in (new.class_id, old.class_id)
